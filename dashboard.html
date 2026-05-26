@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — VALENTINÉE{% endblock %}
+{% block content %}
+<div class="dash-header">
+  <div>
+    <div class="dash-eyebrow">✦ Selamat datang kembali</div>
+    <h1>Dashboard <em>{{ user.username }}</em></h1>
+  </div>
+  <div class="dash-actions">
+    <a href="{{ url_for('shop') }}" class="btn btn-primary btn-sm">🛍️ Belanja</a>
+    <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">💌 Menfess</a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="ds">
+  {% set pc = orders|selectattr('status','equalto','pending')|list|length %}
+  {% set dc = orders|selectattr('status','equalto','delivered')|list|length %}
+  {% for icon,val,lbl,clr in [('📦',orders|length,'Total Pesanan','rose'),('⏳',pc,'Menunggu','gold'),('✅',dc,'Selesai','green'),('💌',my_menfess|length,'Menfess','wine')] %}
+  <div class="dstat dstat-{{clr}}">
+    <div class="dstat-icon">{{ icon }}</div>
+    <div class="dstat-val">{{ val }}</div>
+    <div class="dstat-lbl">{{ lbl }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- CONTENT GRID -->
+<div class="dg">
+  <!-- ORDERS -->
+  <div class="card">
+    <div class="dh">
+      <div>
+        <div class="sec-eyebrow" style="font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);">Riwayat</div>
+        <h3>Pesanan Saya</h3>
+      </div>
+      <a href="{{ url_for('shop') }}" class="btn btn-outline btn-sm">+ Belanja</a>
+    </div>
+    {% if orders %}
+    <div class="order-list">
+      {% for o in orders %}
+      {% set si = STATUS_INFO.get(o.status, {'label':o.status,'icon':'?','cls':'s-pending'}) %}
+      <div class="order-item">
+        <div class="oi-top">
+          <span class="oi-id">#{{ o.id }}</span>
+          <span class="sbadge {{ si.cls }}">{{ si.icon }} {{ si.label }}</span>
+        </div>
+        <div class="oi-products">
+          {% for item in o.item_list %}
+          <span>{{ item.name }} ×{{ item.qty }}</span>{% if not loop.last %}, {% endif %}
+          {% endfor %}
+        </div>
+        <div class="oi-foot">
+          <strong class="oi-total">Rp {{ o.total|format_number }}</strong>
+          <span class="oi-date">{{ o.created_at|format_date }}</span>
+          <a href="{{ url_for('track_order', oid=o.id) }}" class="btn btn-ghost btn-sm">Lacak →</a>
+        </div>
+        {% if o.for_name %}
+        <div class="oi-for">🎁 Untuk: <strong>{{ o.for_name }}</strong></div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="d-empty">
+      <span>🛒</span>
+      <p>Belum ada pesanan.</p>
+      <a href="{{ url_for('shop') }}" class="btn btn-primary btn-sm">Ke Shop</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- MENFESS -->
+  <div class="card">
+    <div class="dh">
+      <div>
+        <div class="sec-eyebrow" style="font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);">Terkirim</div>
+        <h3>Menfess Saya</h3>
+      </div>
+      <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">+ Kirim</a>
+    </div>
+    {% if my_menfess %}
+    <div class="mf-list">
+      {% for m in my_menfess %}
+      <div class="mf-item">
+        <div class="mfi-head">
+          <span class="mfi-to">→ {{ m.to_name }}</span>
+          <span class="mfi-date">{{ m.created_at|format_date }}</span>
+        </div>
+        <p>{{ m.message }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="d-empty">
+      <span>💭</span>
+      <p>Belum ada menfess.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm">Kirim Menfess</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+.dash-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 2.2rem; flex-wrap: wrap; gap: 1rem;
+}
+.dash-eyebrow { font-size: .68rem; font-weight: 500; letter-spacing: .15em; text-transform: uppercase; color: var(--gold); margin-bottom: .2rem; }
+.dash-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; font-weight: 600; color: var(--text); }
+.dash-header h1 em { color: var(--rose); font-style: italic; }
+.dash-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+/* Stats */
+.ds { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 2.2rem; }
+.dstat {
+  background: var(--white); border: 1px solid var(--border-gold);
+  border-radius: var(--r); padding: 1.3rem; text-align: center;
+  box-shadow: var(--sh-sm); transition: all .25s;
+}
+.dstat:hover { transform: translateY(-3px); box-shadow: var(--sh-md); }
+.dstat-icon { font-size: 1.7rem; margin-bottom: .35rem; }
+.dstat-val { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; line-height: 1; margin-bottom: .2rem; }
+.dstat-lbl { font-size: .72rem; color: var(--muted); letter-spacing: .04em; }
+.dstat-rose .dstat-val { color: var(--rose); }
+.dstat-gold .dstat-val { color: var(--gold); }
+.dstat-green .dstat-val { color: #1a4a2e; }
+.dstat-wine .dstat-val { color: var(--wine); }
+
+/* Grid */
+.dg { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.dh {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 1.2rem; padding-bottom: .9rem; border-bottom: 1px solid var(--border-gold);
+}
+.dh h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; }
+
+/* Orders */
+.order-list { display: flex; flex-direction: column; gap: .6rem; }
+.order-item {
+  padding: .9rem 1rem; border: 1px solid var(--border-gold);
+  border-radius: var(--r-sm); transition: all .2s;
+}
+.order-item:hover { border-color: var(--rose); background: rgba(181,35,78,.02); }
+.oi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: .35rem; }
+.oi-id { font-size: .7rem; font-weight: 500; color: var(--muted); letter-spacing: .04em; }
+.oi-products { font-size: .8rem; color: var(--text); margin-bottom: .45rem; line-height: 1.4; }
+.oi-foot { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.oi-total { color: var(--rose); font-weight: 600; font-size: .9rem; flex: 1; }
+.oi-date { font-size: .7rem; color: var(--muted); }
+.oi-for {
+  font-size: .74rem; color: var(--muted); margin-top: .4rem;
+  background: var(--ivory); padding: .22rem .6rem; border-radius: 6px;
+  display: inline-flex; gap: .3rem;
+}
+.oi-for strong { color: var(--rose); }
+
+/* Menfess */
+.mf-list { display: flex; flex-direction: column; gap: .6rem; }
+.mf-item {
+  background: var(--ivory); border-radius: var(--r-sm);
+  padding: .9rem 1rem; border: 1px solid var(--border-gold);
+}
+.mfi-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .4rem; }
+.mfi-to { font-size: .8rem; font-weight: 500; color: var(--rose); }
+.mfi-date { font-size: .7rem; color: var(--muted); }
+.mf-item p { font-size: .83rem; color: var(--text); line-height: 1.5; }
+
+/* Empty */
+.d-empty {
+  text-align: center; padding: 2.5rem 1rem;
+  color: var(--muted); display: flex; flex-direction: column;
+  align-items: center; gap: .5rem;
+}
+.d-empty span { font-size: 2.2rem; }
+.d-empty p { font-size: .85rem; }
+
+@media (max-width: 768px) { .dg { grid-template-columns: 1fr; } .ds { grid-template-columns: repeat(2,1fr); } }
+</style>
+{% endblock %}

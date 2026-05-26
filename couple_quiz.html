@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Couple Quiz — VALENTINÉE{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <h1>Couple Quiz</h1>
+  <p>Tes seberapa cocok kamu dengan pasangan! Jawab dengan jujur ya 😊</p>
+</div>
+
+<div class="quiz-wrap">
+  <!-- START -->
+  <div id="quiz-start" class="quiz-panel qp-center">
+    <div class="qs-emoji">💗💖</div>
+    <h2>Tes Kecocokan Valentine</h2>
+    <p>10 pertanyaan seru untuk mengukur seberapa cocok kalian!</p>
+    <button onclick="startQuiz()" class="btn btn-primary btn-lg" style="margin-top:.5rem">Mulai Quiz →</button>
+  </div>
+
+  <!-- QUIZ BODY -->
+  <div id="quiz-body" class="quiz-panel" style="display:none">
+    <div class="q-header">
+      <div class="q-prog-bar"><div id="q-bar" style="width:10%"></div></div>
+      <div class="q-meta"><span id="q-num" class="q-counter">Pertanyaan 1 dari 10</span></div>
+    </div>
+    <h2 class="q-text" id="q-text"></h2>
+    <div class="q-opts" id="q-opts"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="quiz-result" class="quiz-panel qp-center" style="display:none">
+    <div id="res-emoji" class="res-emoji"></div>
+    <div id="res-score" class="res-score-num"></div>
+    <h2 id="res-title" class="res-title"></h2>
+    <p id="res-desc" class="res-desc"></p>
+    <div class="res-btns">
+      <button onclick="restartQuiz()" class="btn btn-primary">🔄 Ulangi Quiz</button>
+      <a href="{{ url_for('index') }}" class="btn btn-outline">💌 Kirim Menfess</a>
+    </div>
+  </div>
+</div>
+
+<style>
+.quiz-wrap { max-width: 600px; margin: 0 auto; }
+.quiz-panel { background: var(--white); border-radius: var(--r); padding: 2.5rem; border: 1px solid var(--border-gold); box-shadow: var(--sh-sm); }
+.qp-center { text-align: center; }
+
+/* Start */
+.qs-emoji { font-size: 4rem; margin-bottom: .8rem; }
+.quiz-panel h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 600; color: var(--rose); margin-bottom: .5rem; }
+.quiz-panel > p { color: var(--muted); font-size: .9rem; margin-bottom: 1.5rem; }
+
+/* Question */
+.q-header { margin-bottom: 1.5rem; }
+.q-prog-bar { width: 100%; height: 5px; background: var(--border-gold); border-radius: 3px; overflow: hidden; margin-bottom: .6rem; }
+#q-bar { height: 100%; background: linear-gradient(90deg, var(--rose), var(--gold)); border-radius: 3px; transition: width .4s ease; }
+.q-counter { font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.q-text { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 600; color: var(--text); margin-bottom: 1.5rem; line-height: 1.4; }
+.q-opts { display: flex; flex-direction: column; gap: .55rem; }
+.qo {
+  display: flex; align-items: center; gap: .9rem;
+  padding: .9rem 1.1rem; border: 1px solid var(--border-gold);
+  border-radius: var(--r-sm); cursor: pointer; transition: all .22s; font-size: .9rem;
+  background: var(--ivory); color: var(--text);
+}
+.qo:hover { border-color: rgba(181,35,78,.3); background: rgba(181,35,78,.04); }
+.qo.selected { border-color: var(--rose); background: rgba(181,35,78,.07); color: var(--rose); font-weight: 500; }
+.qo-icon { font-size: 1.2rem; width: 30px; text-align: center; flex-shrink: 0; }
+
+/* Result */
+.res-emoji { font-size: 4rem; margin-bottom: .8rem; }
+.res-score-num { font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 700; color: var(--rose); line-height: 1; margin-bottom: .3rem; }
+.res-title { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; color: var(--rose); margin-bottom: .6rem; }
+.res-desc { color: var(--muted); font-size: .9rem; line-height: 1.65; max-width: 440px; margin: 0 auto 1.8rem; }
+.res-btns { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
+</style>
+
+<script>
+const questions=[
+  {q:"Apa hal paling penting dalam sebuah hubungan?",opts:[["💬","Komunikasi yang baik",3],["🤝","Kepercayaan",3],["😂","Selera humor yang sama",2],["💰","Stabilitas keuangan",1]]},
+  {q:"Bagaimana cara kamu menghabiskan momen Valentine ideal?",opts:[["🕯️","Dinner romantis berdua",3],["🏔️","Petualangan seru bersama",2],["🏠","Nonton film di rumah",2],["🎁","Tukar hadiah kejutan",3]]},
+  {q:"Ketika pasangan sedang sedih, kamu akan...",opts:[["🤗","Langsung memeluk & mendengarkan",3],["💬","Mengajak bicara dan sharing",3],["🍕","Membawakannya makanan favorit",2],["⏳","Memberi waktu sendiri dulu",1]]},
+  {q:"Seberapa sering kamu mengucapkan 'I love you'?",opts:[["❤️","Setiap hari",3],["😊","Saat momen spesial",2],["🙈","Jarang, tapi selalu tulus",2],["🤐","Lebih suka menunjukkan lewat tindakan",1]]},
+  {q:"Apa bahasa cinta utamamu?",opts:[["🎁","Memberi hadiah",2],["⏰","Quality time bersama",3],["✋","Sentuhan fisik",2],["💬","Kata-kata afirmasi",3]]},
+  {q:"Kamu dan pasangan berbeda pendapat, kamu akan...",opts:[["🕊️","Kompromi dan cari jalan tengah",3],["🗣️","Diskusi sampai ada kesepakatan",3],["😶","Diam dan mengalah",1],["⚡","Tegas mempertahankan pendapat",1]]},
+  {q:"Hal apa yang membuat kamu jatuh cinta?",opts:[["😄","Kepribadian & karakter",3],["🧠","Kecerdasan & wawasan",2],["👀","Penampilan fisik",1],["🤣","Cara dia membuatku tertawa",3]]},
+  {q:"Impian hubunganmu di masa depan?",opts:[["💒","Menikah dan punya keluarga",3],["🌏","Traveling keliling dunia bersama",2],["📈","Tumbuh bersama dalam karir",2],["🏡","Punya rumah dan hidup tenang",3]]},
+  {q:"Apa yang kamu lakukan di hari ulang tahun pasangan?",opts:[["🎊","Buat kejutan besar",3],["🎂","Rayakan sederhana tapi bermakna",3],["🛍️","Belikan hadiah yang dia mau",2],["❤️","Tulis pesan cinta yang panjang",2]]},
+  {q:"Menurutmu, cinta sejati itu...",opts:[["💪","Butuh usaha & komitmen",3],["✨","Terasa alami & mudah",2],["🌱","Tumbuh perlahan seiring waktu",3],["⚡","Terasa seperti disambar petir",2]]},
+];
+let current=0, score=0;
+function startQuiz(){
+  document.getElementById('quiz-start').style.display='none';
+  document.getElementById('quiz-body').style.display='block';
+  showQuestion();
+}
+function showQuestion(){
+  const q=questions[current];
+  document.getElementById('q-num').innerText=`Pertanyaan ${current+1} dari ${questions.length}`;
+  document.getElementById('q-text').innerText=q.q;
+  document.getElementById('q-bar').style.width=`${((current+1)/questions.length)*100}%`;
+  const oe=document.getElementById('q-opts');
+  oe.innerHTML='';
+  q.opts.forEach(o=>{
+    const d=document.createElement('div');
+    d.className='qo';
+    d.innerHTML=`<span class="qo-icon">${o[0]}</span><span>${o[1]}</span>`;
+    d.onclick=()=>selectAnswer(o[2],d);
+    oe.appendChild(d);
+  });
+}
+function selectAnswer(pts,el){
+  document.querySelectorAll('.qo').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  score+=pts;
+  setTimeout(()=>{ current++; current<questions.length?showQuestion():showResult(); },600);
+}
+function showResult(){
+  document.getElementById('quiz-body').style.display='none';
+  document.getElementById('quiz-result').style.display='block';
+  const max=questions.length*3;
+  const pct=Math.round((score/max)*100);
+  let emoji,title,desc;
+  if(pct>=85){emoji='💗💖';title='Pasangan Sejati!';desc='Wah, kalian SANGAT cocok! Hubungan kalian penuh cinta, komunikasi yang baik, dan saling pengertian. Kamu adalah tipe pasangan yang bisa bertahan selamanya! 💕';}
+  else if(pct>=65){emoji='💕';title='Sangat Cocok!';desc='Kalian cocok banget! Ada banyak kesamaan nilai dan cara pandang. Dengan sedikit komunikasi lebih, hubungan ini bisa jadi sangat luar biasa! 🌹';}
+  else if(pct>=45){emoji='😊';title='Cukup Cocok!';desc='Kalian punya dasar yang bagus. Ada beberapa perbedaan, tapi justru itulah yang membuat hubungan jadi menarik dan saling melengkapi! ✨';}
+  else if(pct>=25){emoji='🌱';title='Masih Berkembang!';desc='Hubungan kalian mungkin butuh lebih banyak komunikasi dan pemahaman. Tapi semua cinta besar dimulai dari langkah kecil! 💌';}
+  else{emoji='🤝';title='Butuh Waktu!';desc='Kalian masih perlu saling mengenal lebih dalam. Jangan menyerah — cinta yang tulus selalu worth it! 💪';}
+  document.getElementById('res-emoji').innerText=emoji;
+  document.getElementById('res-title').innerText=title;
+  document.getElementById('res-score').innerText=pct+'%';
+  document.getElementById('res-desc').innerText=desc;
+}
+function restartQuiz(){
+  current=0;score=0;
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-start').style.display='block';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% block title %}Feed — VALENTINÉE{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <h1>Feed</h1>
+  <p>Menfess & Wrapped Stories dari orang-orang ❤️</p>
+</div>
+
+<div class="feed-tabs">
+  <button class="ftab active" id="ftab-menfess" onclick="switchFeed('menfess',this)">
+    Menfess <span class="ftab-cnt">{{ menfess_list|length }}</span>
+  </button>
+  <button class="ftab" id="ftab-wrapped" onclick="switchFeed('wrapped',this)">
+    Wrapped Stories <span class="ftab-cnt">{{ all_wrapped|length }}</span>
+  </button>
+</div>
+
+<!-- MENFESS FEED -->
+<div id="feed-menfess" class="fl">
+  <div class="fm">
+    {% if menfess_list %}
+    {% for m in menfess_list %}
+    <div class="fc">
+      <div class="fc-hd">
+        <div class="fc-av">♥</div>
+        <div class="fc-meta">
+          <span class="fc-to">Untuk <strong>{{ m.to_name }}</strong></span>
+          <span class="fc-time">{{ m.created_at|format_date }}</span>
+        </div>
+      </div>
+      <div class="fc-body">
+        <div class="fc-qm">"</div>
+        <p>{{ m.message }}</p>
+      </div>
+      <div class="fc-from">— {{ m.from_name or 'Anonim 💌' }}</div>
+      <div class="fc-reacts">
+        {% set ur = reactions[m.id].get('user', None) %}
+        {% for rtype,emoji in [('love','♥'),('funny','😂'),('sad','😭'),('spicy','🔥'),('shock','😳')] %}
+        <a href="{{ url_for('react', mid=m.id, rtype=rtype) }}" class="rb {% if ur==rtype %}rb-active{% endif %}">
+          {{ emoji }} {{ reactions[m.id].get(rtype,0) }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="feed-empty">
+      <div>💭</div>
+      <h3>Belum ada menfess</h3>
+      <p>Jadilah yang pertama!</p>
+      <a href="{{ url_for('index') }}" class="btn btn-primary">Kirim Menfess</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="fs">
+    <div class="card fs-cta">
+      <div class="fsc-icon">💌</div>
+      <h3>Kirim Menfessmu</h3>
+      <p>Punya perasaan yang ingin diungkapkan?</p>
+      <a href="{{ url_for('index') }}" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.7rem">+ Kirim Menfess</a>
+    </div>
+    <div class="fs-promo">
+      <div class="fsp-eyebrow">✦ Gift Shop</div>
+      <h4>Kirim Hadiah?</h4>
+      <p>Buat momennya lebih berkesan!</p>
+      <a href="{{ url_for('shop') }}" class="btn btn-outline btn-sm">Gift Shop →</a>
+    </div>
+    <div class="card fs-stat">
+      <div class="fss-label">Total Menfess</div>
+      <div class="fss-num">{{ menfess_list|length }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- WRAPPED FEED -->
+<div id="feed-wrapped" style="display:none">
+  {% if all_wrapped %}
+  <div class="wf-grid">
+    {% for w in all_wrapped %}
+    <a href="{{ url_for('wrapped_show', wid=w.id) }}" class="wfc wfc-{{ loop.index % 5 }}">
+      <div class="wfc-glow"></div>
+      <div class="wfc-inner">
+        <div class="wfc-badge">✦ 2025 Wrapped</div>
+        <div class="wfc-names">
+          <span>{{ w.name_self }}</span>
+          <span class="wfc-amp">&</span>
+          <span>{{ w.name_partner }}</span>
+        </div>
+        {% if w.relationship_type %}<div class="wfc-type">{{ w.relationship_type }}</div>{% endif %}
+        {% if w.song %}<div class="wfc-song">🎵 {{ w.song[:30] }}{% if w.song|length>30 %}…{% endif %}</div>{% endif %}
+        {% if w.memory %}<div class="wfc-quote">"{{ w.memory[:80] }}{% if w.memory|length>80 %}…{% endif %}"</div>{% endif %}
+        <div class="wfc-stats">
+          <div><span>💬</span><strong>{{ w.total_chats|format_number }}</strong><small>chats</small></div>
+          <div><span>📞</span><strong>{{ w.total_calls }}</strong><small>calls</small></div>
+          <div><span>😤</span><strong>{{ w.total_fights }}</strong><small>drama</small></div>
+        </div>
+        <div class="wfc-cta">Lihat Story →</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="feed-empty" style="margin-top:1rem">
+    <div>✨</div>
+    <h3>Belum ada Wrapped</h3>
+    <p>Jadilah yang pertama!</p>
+    <a href="{{ url_for('wrapped') }}" class="btn btn-primary">Buat Wrapped-ku ✨</a>
+  </div>
+  {% endif %}
+  <div style="text-align:center;margin-top:2rem">
+    <a href="{{ url_for('wrapped') }}" class="btn btn-primary btn-lg">✨ Buat Wrapped-ku!</a>
+  </div>
+</div>
+
+<style>
+/* Tabs */
+.feed-tabs {
+  display: flex; gap: .3rem; margin-bottom: 1.8rem;
+  background: var(--white); padding: .3rem; border-radius: 30px;
+  border: 1px solid var(--border-gold); width: fit-content;
+}
+.ftab {
+  padding: .45rem 1.3rem; border: none; background: transparent;
+  border-radius: 25px; font-size: .82rem; font-weight: 400;
+  color: var(--muted); cursor: pointer; transition: all .22s;
+  font-family: 'Jost', sans-serif; display: flex; align-items: center; gap: .5rem;
+  letter-spacing: .02em;
+}
+.ftab:hover { color: var(--rose); }
+.ftab.active { background: var(--rose); color: #fff; box-shadow: 0 4px 14px rgba(181,35,78,.25); }
+.ftab-cnt {
+  font-size: .68rem; font-weight: 600;
+  background: rgba(255,255,255,.2); border-radius: 20px; padding: .06rem .4rem;
+}
+.ftab:not(.active) .ftab-cnt { background: var(--ivory); color: var(--muted); }
+
+/* Menfess layout */
+.fl { display: grid; grid-template-columns: 1fr 255px; gap: 1.5rem; align-items: start; }
+.fm { display: flex; flex-direction: column; gap: 1.1rem; }
+.fs { display: flex; flex-direction: column; gap: 1rem; position: sticky; top: 84px; }
+
+.fc {
+  background: var(--white); border-radius: var(--r);
+  padding: 1.5rem; border: 1px solid var(--border-gold);
+  box-shadow: var(--sh-sm); transition: all .25s;
+}
+.fc:hover { transform: translateY(-2px); box-shadow: var(--sh-md); border-color: rgba(181,35,78,.2); }
+.fc-hd { display: flex; gap: .8rem; align-items: center; margin-bottom: 1rem; }
+.fc-av {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--wine), var(--rose));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 1rem; flex-shrink: 0;
+  font-family: 'Cormorant Garamond', serif;
+}
+.fc-meta { display: flex; flex-direction: column; gap: .08rem; }
+.fc-to { font-size: .85rem; font-weight: 500; color: var(--text); }
+.fc-to strong { color: var(--rose); }
+.fc-time { font-size: .7rem; color: var(--muted); }
+
+.fc-body {
+  background: var(--ivory); border-radius: var(--r-sm);
+  padding: 1.1rem; margin-bottom: .7rem; position: relative; overflow: hidden;
+}
+.fc-qm {
+  font-family: 'Cormorant Garamond', serif; font-size: 4rem;
+  color: rgba(181,35,78,.08); position: absolute;
+  top: -.5rem; left: .8rem; line-height: 1; pointer-events: none;
+}
+.fc-body p { font-size: .9rem; line-height: 1.7; color: var(--text); position: relative; }
+.fc-from { font-size: .76rem; color: var(--muted); font-style: italic; margin-bottom: .9rem; }
+.fc-reacts { display: flex; gap: .3rem; flex-wrap: wrap; }
+.rb {
+  display: inline-flex; align-items: center; gap: .2rem;
+  padding: .28rem .7rem; border-radius: 20px;
+  background: var(--ivory); font-size: .78rem; font-weight: 400;
+  color: var(--muted); transition: all .2s; border: 1px solid var(--border-gold);
+}
+.rb:hover { background: rgba(181,35,78,.07); color: var(--rose); border-color: rgba(181,35,78,.2); }
+.rb-active { background: rgba(181,35,78,.09); color: var(--rose); border-color: rgba(181,35,78,.25); font-weight: 500; }
+
+/* Feed sidebar */
+.fs-cta { text-align: center; padding: 1.5rem; }
+.fsc-icon { font-size: 2rem; margin-bottom: .4rem; }
+.fs-cta h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: var(--rose); margin-bottom: .3rem; }
+.fs-cta p { font-size: .8rem; color: var(--muted); }
+.fs-promo {
+  background: linear-gradient(135deg, #1a0c12, #2a1220);
+  border-radius: var(--r); padding: 1.3rem;
+  border: 1px solid var(--border-gold);
+}
+.fsp-eyebrow { font-size: .62rem; letter-spacing: .15em; text-transform: uppercase; color: var(--gold-l); margin-bottom: .3rem; }
+.fs-promo h4 { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: #fff; margin-bottom: .3rem; }
+.fs-promo p { font-size: .8rem; color: rgba(253,246,240,.65); margin-bottom: .7rem; }
+.fs-stat { padding: 1.2rem; text-align: center; }
+.fss-label { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem; }
+.fss-num { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 600; color: var(--rose); }
+
+/* Feed empty */
+.feed-empty {
+  text-align: center; padding: 5rem 2rem;
+  display: flex; flex-direction: column; align-items: center; gap: .6rem;
+}
+.feed-empty div:first-child { font-size: 4rem; }
+.feed-empty h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; color: var(--text); }
+.feed-empty p { color: var(--muted); margin-bottom: .5rem; }
+
+/* Wrapped grid */
+.wf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px,1fr)); gap: 1.2rem; margin-top: .5rem; }
+.wfc {
+  border-radius: 22px; overflow: hidden; position: relative;
+  display: block; transition: all .3s; min-height: 340px;
+}
+.wfc:hover { transform: translateY(-6px); box-shadow: var(--sh-lg); }
+.wfc-0,.wfc-5 { background: linear-gradient(150deg,#0d0609,#6b1530,#b5234e); }
+.wfc-1 { background: linear-gradient(150deg,#0d0a00,#3d2800,#c9974a); }
+.wfc-2 { background: linear-gradient(150deg,#050d0f,#0a2a2e,#1a6b78); }
+.wfc-3 { background: linear-gradient(150deg,#0d0609,#2a0c28,#7c3aed); }
+.wfc-4 { background: linear-gradient(150deg,#060a0d,#0c2038,#1a4a8a); }
+.wfc-glow {
+  position: absolute; top: -50px; right: -50px; width: 150px; height: 150px;
+  background: rgba(255,255,255,.05); border-radius: 50%; pointer-events: none;
+}
+.wfc-inner {
+  position: relative; z-index: 1; padding: 1.6rem;
+  color: #fff; display: flex; flex-direction: column; gap: .5rem; height: 100%;
+}
+.wfc-badge { font-size: .6rem; letter-spacing: .18rem; text-transform: uppercase; opacity: .55; margin-bottom: .2rem; }
+.wfc-names { display: flex; flex-direction: column; gap: .1rem; }
+.wfc-names span { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+.wfc-amp { font-family: 'Jost', sans-serif; font-size: .72rem; opacity: .5; font-weight: 300; }
+.wfc-type {
+  font-size: .68rem; background: rgba(255,255,255,.1); border-radius: 20px;
+  padding: .2rem .65rem; width: fit-content; border: 1px solid rgba(255,255,255,.18);
+}
+.wfc-song { font-size: .7rem; opacity: .65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wfc-quote {
+  font-size: .78rem; font-style: italic; line-height: 1.55; opacity: .8;
+  background: rgba(255,255,255,.07); border-left: 2px solid rgba(255,255,255,.3);
+  padding: .6rem .8rem; border-radius: 0 8px 8px 0; flex: 1;
+}
+.wfc-stats {
+  display: flex; gap: .6rem; margin-top: auto;
+}
+.wfc-stats div {
+  display: flex; flex-direction: column; align-items: center; gap: .05rem;
+  background: rgba(255,255,255,.08); border-radius: 8px;
+  padding: .4rem .6rem; flex: 1; text-align: center;
+}
+.wfc-stats span { font-size: .85rem; }
+.wfc-stats strong { font-size: .82rem; font-weight: 600; line-height: 1; }
+.wfc-stats small { font-size: .52rem; opacity: .6; text-transform: uppercase; letter-spacing: .05rem; }
+.wfc-cta { font-size: .7rem; font-weight: 500; opacity: .75; text-align: right; }
+
+@media (max-width: 768px) { .fl { grid-template-columns: 1fr; } .fs { position: static; } }
+@media (max-width: 480px) { .feed-tabs { width: 100%; } .ftab { flex: 1; justify-content: center; } }
+</style>
+
+<script>
+function switchFeed(tab, btn){
+  document.getElementById('feed-menfess').style.display = tab==='menfess' ? 'grid' : 'none';
+  document.getElementById('feed-wrapped').style.display  = tab==='wrapped' ? 'block' : 'none';
+  document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+if(location.hash==='#wrapped'){
+  switchFeed('wrapped',document.getElementById('ftab-wrapped'));
+}
+</script>
+{% endblock %}

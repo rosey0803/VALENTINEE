@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Kirim Menfess — VALENTINÉE{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <h1>Kirim Menfess</h1>
+  <p>Ungkapkan perasaan secara anonim untuk orang istimewa</p>
+</div>
+
+<div class="mf-wrap">
+  <div class="card mf-form-card">
+    <div class="mf-form-eyebrow">✦ Pesan Rahasiamu</div>
+    <form action="{{ url_for('add_menfess') }}" method="POST">
+      <div class="fg"><label>Dari Siapa (boleh anonim)</label><input type="text" name="from_name" placeholder="Nama atau alias kamu..."></div>
+      <div class="fg"><label>Untuk Siapa *</label><input type="text" name="to_name" placeholder="Nama orang yang kamu maksud..." required></div>
+      <div class="fg"><label>Pesan Spesialmu *</label><textarea name="message" rows="7" placeholder="Tulis pesan romantismu di sini... Jangan tahan, ungkapkan saja 💌" required></textarea></div>
+      <button type="submit" class="btn-mf-submit">
+        Kirim Menfess
+        <span>💌</span>
+      </button>
+    </form>
+  </div>
+
+  <div class="mf-side">
+    <div class="card mf-why">
+      <div class="mf-side-icon">💕</div>
+      <h3>Kenapa Menfess?</h3>
+      <p>Terkadang perasaan lebih mudah diungkapkan lewat tulisan. Tetap anonim atau pakai nama asli — pilihanmu sepenuhnya.</p>
+    </div>
+
+    <div class="mf-quote-card">
+      <div class="mfq-mark">"</div>
+      <blockquote>Every love story is beautiful, but ours is my favorite.</blockquote>
+    </div>
+
+    <div class="card mf-gift">
+      <div class="mf-gift-icon">🎁</div>
+      <h4>Tambah Hadiah?</h4>
+      <p>Buat menfessmu lebih berkesan dengan hadiah spesial!</p>
+      <a href="{{ url_for('shop') }}" class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:.5rem">Gift Shop →</a>
+    </div>
+  </div>
+</div>
+
+<style>
+.mf-wrap { display: grid; grid-template-columns: 1fr 280px; gap: 1.5rem; align-items: start; }
+.mf-form-card { }
+.mf-form-eyebrow {
+  font-size: .68rem; font-weight: 500; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 1.3rem;
+}
+.btn-mf-submit {
+  width: 100%; padding: .9rem 1.4rem;
+  background: var(--rose); color: #fff; border: none; border-radius: 30px;
+  font-family: 'Jost', sans-serif; font-size: .88rem; font-weight: 500;
+  cursor: pointer; transition: all .25s; letter-spacing: .05em;
+  box-shadow: 0 4px 20px rgba(181,35,78,.25);
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: .3rem;
+}
+.btn-mf-submit:hover { background: var(--wine); transform: translateY(-1px); box-shadow: 0 8px 30px rgba(181,35,78,.35); }
+
+/* Side */
+.mf-side { display: flex; flex-direction: column; gap: 1rem; }
+.mf-why { text-align: center; padding: 1.8rem 1.5rem; }
+.mf-side-icon { font-size: 2.4rem; margin-bottom: .6rem; }
+.mf-why h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; color: var(--rose); margin-bottom: .5rem; }
+.mf-why p { font-size: .83rem; color: var(--muted); line-height: 1.6; }
+
+.mf-quote-card {
+  background: linear-gradient(135deg, #1a0c12, #2a1220);
+  border-radius: var(--r); padding: 1.5rem;
+  border: 1px solid var(--border-gold); position: relative; overflow: hidden;
+}
+.mfq-mark {
+  font-family: 'Cormorant Garamond', serif; font-size: 5rem;
+  color: rgba(201,151,74,.15); position: absolute;
+  top: -.5rem; left: .8rem; line-height: 1; pointer-events: none;
+}
+blockquote {
+  font-family: 'Cormorant Garamond', serif; font-size: .98rem;
+  font-style: italic; color: rgba(253,246,240,.8); line-height: 1.6;
+  position: relative;
+}
+
+.mf-gift { text-align: center; padding: 1.4rem; }
+.mf-gift-icon { font-size: 2rem; margin-bottom: .4rem; }
+.mf-gift h4 { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: var(--rose); margin-bottom: .3rem; }
+.mf-gift p { font-size: .8rem; color: var(--muted); line-height: 1.45; }
+
+@media (max-width: 768px) { .mf-wrap { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Love Letter Maker — VALENTINÉE{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <h1>Love Letter Maker</h1>
+  <p>Buat surat cinta yang indah & berkesan untuk orang tersayang</p>
+</div>
+<div class="ll-wrap">
+  <div class="card ll-form">
+    <div class="ll-eyebrow">✦ Tulis Suratmu</div>
+    <div class="fg"><label>Nama Penulis</label><input type="text" id="ll-from" placeholder="Nama kamu..."></div>
+    <div class="fg"><label>Nama Penerima *</label><input type="text" id="ll-to" placeholder="Nama orang tersayang..." oninput="updatePreview()"></div>
+    <div class="fg">
+      <label>Template</label>
+      <select id="ll-tmpl" onchange="applyTemplate()">
+        <option value="">— Pilih template —</option>
+        <option value="classic">Classic Romance</option>
+        <option value="sweet">Sweet & Cute</option>
+        <option value="passionate">Passionate</option>
+        <option value="poetic">Poetic</option>
+      </select>
+    </div>
+    <div class="fg"><label>Isi Surat *</label><textarea id="ll-body" rows="9" placeholder="Tulis perasaanmu di sini..." oninput="updatePreview()"></textarea></div>
+    <div class="fg">
+      <label>Tema Surat</label>
+      <div class="theme-grid">
+        {% for val,lbl in [('classic','Classic Rose'),('gold','Golden Love'),('dark','Midnight'),('sage','Sage Garden')] %}
+        <label class="th-opt">
+          <input type="radio" name="theme" value="{{ val }}" {% if loop.first %}checked{% endif %} onchange="changeTheme('{{ val }}')">
+          <span>{{ lbl }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="ll-btns">
+      <button onclick="printLetter()" class="btn btn-primary">🖨️ Cetak / PDF</button>
+      <button onclick="copyLetter()" class="btn btn-outline">📋 Salin Teks</button>
+    </div>
+  </div>
+
+  <div class="ll-preview-wrap">
+    <div class="ll-preview-label">✦ Preview Surat</div>
+    <div class="ll-preview" id="ll-preview">
+      <div class="llp-deco">♥ · · · ♥</div>
+      <div class="llp-date" id="llp-date"></div>
+      <div class="llp-greeting" id="llp-greeting">Kepada yang tersayang,</div>
+      <div class="llp-body" id="llp-body">Tuliskan pesanmu di sini...</div>
+      <div class="llp-closing">Dengan sepenuh hati,</div>
+      <div class="llp-sig" id="llp-sig">— Seseorang yang menyayangimu 💕</div>
+      <div class="llp-deco" style="margin-top:2rem">♥ · · · ♥</div>
+    </div>
+    <p style="text-align:center;font-size:.72rem;color:var(--muted);margin-top:.5rem">Preview akan menyesuaikan isi surat</p>
+  </div>
+</div>
+
+<style>
+.ll-wrap { display: grid; grid-template-columns: 400px 1fr; gap: 2rem; align-items: start; }
+.ll-eyebrow {
+  font-size: .68rem; font-weight: 500; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 1.3rem;
+}
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.th-opt { cursor: pointer; }
+.th-opt input { display: none; }
+.th-opt span {
+  display: block; padding: .38rem .7rem; border: 1px solid var(--border-gold);
+  border-radius: var(--r-xs); font-size: .78rem; text-align: center;
+  transition: all .2s; color: var(--muted);
+}
+.th-opt input:checked + span { border-color: var(--rose); background: rgba(181,35,78,.06); color: var(--rose); font-weight: 500; }
+.ll-btns { display: flex; gap: .6rem; }
+
+/* Preview */
+.ll-preview-wrap { position: sticky; top: 84px; }
+.ll-preview-label {
+  text-align: center; font-size: .72rem; font-weight: 500;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: .7rem;
+}
+.ll-preview {
+  background: #fff0f5;
+  border: 1.5px solid rgba(181,35,78,.2);
+  border-radius: 20px; padding: 3rem 2.5rem;
+  font-family: 'Cormorant Garamond', serif; text-align: center;
+  min-height: 500px; transition: all .4s;
+  box-shadow: 0 12px 40px rgba(181,35,78,.12);
+}
+.ll-preview.theme-gold {
+  background: #fffbf0; border-color: rgba(201,151,74,.3);
+  box-shadow: 0 12px 40px rgba(201,151,74,.12);
+}
+.ll-preview.theme-dark {
+  background: #1a0c12; border-color: rgba(181,35,78,.3);
+  box-shadow: 0 12px 40px rgba(26,12,18,.4);
+}
+.ll-preview.theme-sage {
+  background: #f0f7f4; border-color: rgba(26,74,46,.2);
+  box-shadow: 0 12px 40px rgba(26,74,46,.08);
+}
+.llp-deco { font-size: .9rem; letter-spacing: .4rem; opacity: .4; margin-bottom: 1.2rem; }
+.llp-date { font-family: 'Jost', sans-serif; font-size: .75rem; color: var(--muted); margin-bottom: 1.5rem; letter-spacing: .05em; }
+.llp-greeting { font-size: 1.15rem; font-weight: 600; color: var(--rose); margin-bottom: 1.3rem; }
+.llp-body { font-size: .92rem; line-height: 1.9; text-align: left; min-height: 120px; white-space: pre-wrap; color: var(--text); }
+.llp-closing { font-size: .88rem; color: var(--muted); margin-top: 2rem; font-style: italic; }
+.llp-sig { font-size: 1rem; font-weight: 600; color: var(--rose); margin-top: .4rem; }
+.theme-dark .llp-date, .theme-dark .llp-closing { color: rgba(253,246,240,.55); }
+.theme-dark .llp-greeting, .theme-dark .llp-sig { color: var(--petal); }
+.theme-dark .llp-body { color: rgba(253,246,240,.85); }
+.theme-dark .llp-deco { color: rgba(253,246,240,.3); }
+
+@media (max-width: 900px) { .ll-wrap { grid-template-columns: 1fr; } .ll-preview-wrap { position: static; } }
+</style>
+
+<script>
+const templates = {
+  classic: "Kamu adalah cahaya dalam gelapku, senyum di tengah hariku yang panjang. Setiap pagi aku tersenyum memikirkanmu, dan setiap malam aku bersyukur mengenalmu.\n\nTanpa kamu, hidupku terasa kurang warna. Bersama kamu, bahkan hal kecil pun terasa luar biasa.\n\nAku ingin kamu tahu betapa berartinya kamu bagiku. Happy Valentine's Day, sayangku 💕",
+  sweet: "Hii!! Tau gak, aku suka banget sama kamu 🥺\nDari cara kamu senyum, cara kamu ketawa, sampai hal-hal kecil yang kamu lakuin — semuanya bikin aku bahagia!\n\nKamu itu spesial banget buat aku dan aku beneran bersyukur banget punya kamu. Thank you for being you! 💕",
+  passionate: "Aku tidak punya kata-kata yang cukup untuk menggambarkan apa yang kurasa saat bersamamu. Ada sesuatu yang menyala dalam dadaku setiap kali namamu disebut.\n\nKamu bukan hanya seseorang yang aku suka — kamu adalah alasan aku percaya bahwa cinta itu nyata.\n\nDenganmu, segalanya terasa mungkin. 🔥❤️",
+  poetic: "Seperti bunga yang mekar di musim semi,\nHatimu menghangatkan jiwaku yang sepi.\nSetiap tawa, setiap senyumanmu,\nAdalah puisi terindah dalam hidupku.\n\nKau hadir bagai rembulan di malam kelam,\nMenerangi jalanku yang panjang dan dalam.\nHappy Valentine's Day, Cintaku 🌹✨"
+};
+const themes = {
+  classic: { cls: '', color: '#b5234e' },
+  gold:    { cls: 'theme-gold', color: '#c9974a' },
+  dark:    { cls: 'theme-dark', color: '#f4a0b5' },
+  sage:    { cls: 'theme-sage', color: '#1a4a2e' },
+};
+function applyTemplate(){
+  const t = document.getElementById('ll-tmpl').value;
+  if(t && templates[t]){ document.getElementById('ll-body').value = templates[t]; updatePreview(); }
+}
+function updatePreview(){
+  const to = document.getElementById('ll-to').value || 'yang tersayang';
+  const from = document.getElementById('ll-from').value || 'Seseorang yang menyayangimu 💕';
+  const body = document.getElementById('ll-body').value || 'Tuliskan pesanmu di sini...';
+  document.getElementById('llp-greeting').innerText = 'Kepada ' + to + ',';
+  document.getElementById('llp-body').innerText = body;
+  document.getElementById('llp-sig').innerText = '— ' + from;
+  const now = new Date();
+  document.getElementById('llp-date').innerText = now.toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+function changeTheme(val){
+  const p = document.getElementById('ll-preview');
+  Object.values(themes).forEach(t => p.classList.remove(t.cls));
+  if(themes[val].cls) p.classList.add(themes[val].cls);
+}
+function printLetter(){ window.print(); }
+function copyLetter(){
+  const to = document.getElementById('ll-to').value || 'yang tersayang';
+  const from = document.getElementById('ll-from').value || 'Seseorang yang menyayangimu';
+  const body = document.getElementById('ll-body').value;
+  const text = `Kepada ${to},\n\n${body}\n\nDengan sepenuh hati,\n— ${from}`;
+  navigator.clipboard.writeText(text).then(()=>alert('Surat berhasil disalin! 📋'));
+}
+updatePreview();
+</script>
+{% endblock %}

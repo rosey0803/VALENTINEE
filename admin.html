@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — VALENTINEE{% endblock %}
+{% block content %}
+
+<!-- ADMIN BANNER -->
+<div class="adm-banner">
+  <div class="adm-banner-left">
+    <div class="adm-crown">👑</div>
+    <div>
+      <h1>Admin Panel</h1>
+      <p>Halo <strong>{{ current_user.username }}</strong>, kelola semua konten VALENTINEE dari sini.</p>
+    </div>
+  </div>
+  <a href="{{ url_for('admin_products') }}" class="btn btn-purple">🎁 Kelola Produk</a>
+</div>
+
+<!-- STATS -->
+<div class="adm-stats">
+  {% for icon,val,lbl,col in [
+    ('👥', stats.users,    'Total User',     '#e91e63'),
+    ('🛍️', stats.orders,   'Total Pesanan',  '#7c3aed'),
+    ('⏳', stats.pending,  'Menunggu',       '#f57f17'),
+    ('💰', 'Rp '+stats.revenue|format_number, 'Revenue', '#2e7d32'),
+    ('💌', stats.menfess,  'Menfess',        '#1565c0'),
+    ('📦', stats.products, 'Produk Aktif',   '#c2185b'),
+  ] %}
+  <div class="astat">
+    <span class="astat-ico">{{ icon }}</span>
+    <span class="astat-val" style="color:{{ col }}">{{ val }}</span>
+    <span class="astat-lbl">{{ lbl }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- TABS -->
+<div class="adm-tabs">
+  <button class="atb active" onclick="showTab('orders',this)">📦 Pesanan</button>
+  <button class="atb" onclick="showTab('users',this)">👥 Users</button>
+  <button class="atb" onclick="showTab('menfess',this)">💌 Menfess</button>
+  <button class="atb" onclick="showTab('activity',this)">📊 Aktivitas</button>
+</div>
+
+<!-- TAB ORDERS -->
+<div id="tab-orders" class="tab-pane card">
+  <div class="tab-hd"><h3>📦 Semua Pesanan</h3><span class="cnt">{{ all_orders|length }}</span></div>
+  {% if all_orders %}
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <thead><tr><th>#</th><th>Pembeli</th><th>Untuk</th><th>Item</th><th>Total</th><th>Bayar</th><th>Status</th><th>Tgl</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for o in all_orders %}
+    {% set si = STATUS_INFO.get(o.status, {'label':o.status,'icon':'?','cls':'s-pending'}) %}
+    <tr>
+      <td><strong>#{{ o.id }}</strong></td>
+      <td><div style="font-weight:600">{{ o.username }}</div><div style="font-size:.74rem;color:var(--muted)">{{ o.email }}</div></td>
+      <td style="font-size:.82rem">{{ o.for_name or '-' }}</td>
+      <td>{% for item in o.item_list %}<span class="ipill">{{ item.name }} ×{{ item.qty }}</span>{% endfor %}</td>
+      <td><strong style="color:var(--rose)">Rp {{ o.total|format_number }}</strong></td>
+      <td style="font-size:.76rem">{{ o.payment_method|replace('_',' ')|title }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('admin_update_order', oid=o.id) }}">
+          <select name="status" class="ssel" onchange="this.form.submit()">
+            {% for s in ['pending','confirmed','processing','shipped','delivered','cancelled'] %}
+            <option value="{{ s }}" {% if o.status==s %}selected{% endif %}>{{ STATUS_INFO[s].icon }} {{ STATUS_INFO[s].label }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </td>
+      <td style="font-size:.74rem;color:var(--muted)">{{ o.created_at|format_date }}</td>
+      <td><a href="{{ url_for('admin_delete_order', oid=o.id) }}" onclick="return confirm('Hapus pesanan #{{ o.id }}?')" class="btn btn-danger btn-sm">🗑️</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty-adm"><span>📭</span><p>Belum ada pesanan.</p></div>
+  {% endif %}
+</div>
+
+<!-- TAB USERS -->
+<div id="tab-users" class="tab-pane card" style="display:none">
+  <div class="tab-hd"><h3>👥 Semua User</h3><span class="cnt">{{ all_users|length }}</span></div>
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <thead><tr><th>#</th><th>Username</th><th>Email</th><th>Role</th><th>Pesanan</th><th>Menfess</th><th>Total Belanja</th><th>Bergabung</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for u in all_users %}
+    <tr>
+      <td style="color:var(--muted)">{{ u.id }}</td>
+      <td><strong>{{ u.username }}</strong></td>
+      <td style="font-size:.82rem">{{ u.email }}</td>
+      <td>{% if u.role=='admin' %}<span class="sbadge s-shipped">👑 Admin</span>{% else %}<span class="sbadge s-confirmed">👤 User</span>{% endif %}</td>
+      <td>{{ u.order_count }}</td>
+      <td>{{ u.menfess_count }}</td>
+      <td style="color:var(--rose);font-weight:600">Rp {{ u.total_spent|format_number }}</td>
+      <td style="font-size:.74rem;color:var(--muted)">{{ u.created_at|format_date }}</td>
+      <td>{% if u.role!='admin' %}<a href="{{ url_for('ban_user', uid=u.id) }}" onclick="return confirm('Hapus user {{ u.username }}?')" class="btn btn-danger btn-sm">🚫</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- TAB MENFESS -->
+<div id="tab-menfess" class="tab-pane card" style="display:none">
+  <div class="tab-hd"><h3>💌 Moderasi Menfess</h3><span class="cnt">{{ all_menfess|length }}</span></div>
+  <table class="tbl">
+    <thead><tr><th>#</th><th>Dari</th><th>Untuk</th><th>Pesan</th><th>Reaksi</th><th>Tgl</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for m in all_menfess %}
+    <tr>
+      <td>#{{ m.id }}</td>
+      <td>{{ m.from_name }}</td>
+      <td><strong>{{ m.to_name }}</strong></td>
+      <td style="font-size:.82rem;max-width:200px">{{ m.message[:80] }}{% if m.message|length>80 %}...{% endif %}</td>
+      <td style="font-size:.8rem">❤️{{ reactions[m.id].get('love',0) }} 😂{{ reactions[m.id].get('funny',0) }} 😭{{ reactions[m.id].get('sad',0) }}</td>
+      <td style="font-size:.74rem;color:var(--muted)">{{ m.created_at|format_date }}</td>
+      <td><a href="{{ url_for('admin_delete_menfess', mid=m.id) }}" onclick="return confirm('Hapus menfess ini?')" class="btn btn-danger btn-sm">🗑️ Hapus</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- TAB ACTIVITY -->
+<div id="tab-activity" class="tab-pane card" style="display:none">
+  <div class="tab-hd"><h3>📊 Aktivitas Terbaru</h3></div>
+  <div class="act-list">
+    {% for act in recent_activity %}
+    <div class="act-row">
+      <div class="act-dot {{ act.type }}"></div>
+      <div><p>{{ act.description }}</p><span>{{ act.created_at|format_date }}</span></div>
+    </div>
+    {% else %}<div class="empty-adm"><span>📭</span><p>Belum ada aktivitas.</p></div>{% endfor %}
+  </div>
+</div>
+
+<style>
+/* Admin banner */
+.adm-banner{display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(135deg,#1a0533,#3b0764);color:#fff;
+  border-radius:20px;padding:1.8rem 2rem;margin-bottom:1.8rem;gap:1rem;flex-wrap:wrap}
+.adm-banner-left{display:flex;align-items:center;gap:1rem}
+.adm-crown{font-size:2.5rem}
+.adm-banner h1{font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:.2rem}
+.adm-banner p{font-size:.88rem;opacity:.85}
+
+/* Stats */
+.adm-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:.8rem;margin-bottom:1.8rem}
+.astat{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:1rem;
+  display:flex;flex-direction:column;gap:.12rem;box-shadow:var(--sh-sm)}
+.astat-ico{font-size:1.6rem}
+.astat-val{font-size:1.35rem;font-weight:700;line-height:1}
+.astat-lbl{font-size:.72rem;color:var(--muted)}
+
+/* Tabs */
+.adm-tabs{display:flex;gap:.35rem;margin-bottom:1.1rem;background:#fff;
+  padding:.35rem;border-radius:var(--r);border:1px solid var(--border);flex-wrap:wrap}
+.atb{padding:.42rem 1rem;border:none;background:transparent;border-radius:25px;
+  font-size:.83rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;font-family:inherit}
+.atb:hover{color:var(--rose);background:var(--rose-s)}
+.atb.active{background:var(--rose);color:#fff}
+.tab-pane{margin-bottom:1.5rem}
+.tab-hd{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)}
+.tab-hd h3{font-size:.98rem;font-weight:700}
+.cnt{background:var(--rose-s);color:var(--rose);font-size:.73rem;font-weight:700;padding:.12rem .5rem;border-radius:20px}
+
+/* Table extras */
+.ipill{display:inline-block;background:var(--rose-s);color:var(--rose-d);border-radius:6px;padding:.1rem .38rem;font-size:.7rem;margin:.1rem}
+.ssel{border:1.5px solid var(--border);border-radius:8px;padding:.28rem .45rem;font-size:.76rem;font-family:inherit;cursor:pointer;background:#fff}
+
+/* Activity */
+.act-list{display:flex;flex-direction:column;gap:.5rem}
+.act-row{display:flex;gap:.8rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border)}
+.act-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.act-dot.order{background:#4caf50}.act-dot.menfess{background:var(--rose)}.act-dot.register{background:#2196f3}
+.act-row p{font-size:.86rem;margin-bottom:.12rem}
+.act-row span{font-size:.73rem;color:var(--muted)}
+
+.empty-adm{text-align:center;padding:2rem;color:var(--muted)}
+.empty-adm span{font-size:2.5rem;display:block;margin-bottom:.4rem}
+.empty-adm p{font-size:.86rem}
+
+@media(max-width:1000px){.adm-stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.adm-stats{grid-template-columns:repeat(2,1fr)}.adm-banner{flex-direction:column}}
+</style>
+
+<script>
+function showTab(name, btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.style.display='none');
+  document.querySelectorAll('.atb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).style.display='block';
+  btn.classList.add('active');
+}
+const hash = location.hash.replace('#tab-','');
+if(['orders','users','menfess','activity'].includes(hash)){
+  const btn = document.querySelector(`.atb[onclick*="${hash}"]`);
+  if(btn) showTab(hash, btn);
+}
+</script>
+{% endblock %}

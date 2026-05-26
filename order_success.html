@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% block title %}Pesanan Berhasil — VALENTINÉE{% endblock %}
+{% block content %}
+<div class="succ-wrap">
+  <div class="succ-confetti">
+    {% for e,d in [('🌹','0s'),('💝','.3s'),('✨','.6s'),('🎊','.9s'),('🎉','1.2s'),('💕','1.5s')] %}
+    <span style="animation-delay:{{d}}">{{e}}</span>
+    {% endfor %}
+  </div>
+  <div class="succ-card">
+    <div class="succ-check">✓</div>
+    <div class="succ-eyebrow">✦ Terima kasih sudah berbelanja</div>
+    <h1>Pesanan Berhasil!</h1>
+    <p>Pesananmu sudah diterima dan sedang diproses dengan penuh cinta. 💕</p>
+
+    <div class="order-receipt">
+      <div class="receipt-head">
+        <div class="receipt-label">Nomor Pesanan</div>
+        <strong class="receipt-id">#{{ order.id }}</strong>
+      </div>
+      <div class="receipt-items">
+        {% for item in order_items %}
+        <div class="ri-row">
+          <span>{{ item.name }} <span class="ri-qty">×{{ item.qty }}</span></span>
+          <span>Rp {{ (item.price*item.qty)|format_number }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="receipt-total">
+        <span>Total Pembayaran</span>
+        <strong>Rp {{ order.total|format_number }}</strong>
+      </div>
+      <div class="receipt-method">
+        Metode: <strong>{{ order.payment_method|replace('_',' ')|title }}</strong>
+      </div>
+    </div>
+
+    {% if order.payment_method in ['transfer_bca','transfer_bni','qris'] %}
+    <div class="payment-info">
+      <div class="pi-title">📋 Instruksi Pembayaran</div>
+      {% if order.payment_method=='transfer_bca' %}
+        <p>Transfer ke <strong>BCA: 1234567890</strong> a.n VALENTINÉE</p>
+      {% elif order.payment_method=='transfer_bni' %}
+        <p>Transfer ke <strong>BNI: 0987654321</strong> a.n VALENTINÉE</p>
+      {% else %}
+        <p>Hubungi kami via WhatsApp untuk mendapatkan kode QRIS.</p>
+      {% endif %}
+      <p class="pi-sub">Kirim bukti transfer ke WhatsApp kami setelah pembayaran.</p>
+    </div>
+    {% endif %}
+
+    <div class="succ-actions">
+      <a href="{{ url_for('track_order', oid=order.id) }}" class="btn btn-primary">📦 Lacak Pesanan</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Dashboard</a>
+      <a href="{{ url_for('shop') }}" class="btn btn-ghost">Belanja Lagi</a>
+    </div>
+
+    <p class="succ-wa">
+      Pertanyaan? <a href="https://wa.me/{{ admin_wa }}" target="_blank">Hubungi via WhatsApp</a>
+    </p>
+  </div>
+</div>
+
+<style>
+.succ-wrap {
+  max-width: 540px; margin: 0 auto; padding: 2rem 0;
+  display: flex; flex-direction: column; align-items: center;
+}
+.succ-confetti {
+  display: flex; gap: .6rem; font-size: 1.6rem;
+  margin-bottom: 1.5rem; letter-spacing: .2rem;
+  animation: confettiFade .8s ease forwards;
+}
+.succ-confetti span {
+  display: inline-block;
+  animation: confettiPop .6s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes confettiPop {
+  from { transform: scale(0) rotate(-30deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+.succ-card {
+  background: var(--white); border-radius: 28px; padding: 2.8rem;
+  width: 100%; border: 1px solid var(--border-gold); box-shadow: var(--sh-lg);
+  text-align: center;
+}
+.succ-check {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(135deg, #1a4a2e, #2e7d32);
+  color: #fff; font-size: 1.5rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1rem; box-shadow: 0 8px 24px rgba(26,74,46,.3);
+  animation: checkPop .6s cubic-bezier(.34,1.56,.64,1) .2s both;
+}
+@keyframes checkPop {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.succ-eyebrow {
+  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: .5rem; font-weight: 500;
+}
+.succ-card h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; font-weight: 600; color: var(--rose); margin-bottom: .5rem;
+}
+.succ-card > p { color: var(--muted); font-size: .88rem; margin-bottom: 1.8rem; }
+
+/* Receipt */
+.order-receipt {
+  background: var(--ivory); border-radius: var(--r-sm);
+  border: 1px solid var(--border-gold); text-align: left;
+  margin-bottom: 1.3rem; overflow: hidden;
+}
+.receipt-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .9rem 1.2rem; background: var(--white);
+  border-bottom: 1px solid var(--border-gold);
+}
+.receipt-label { font-size: .7rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.receipt-id { color: var(--rose); font-size: .95rem; }
+.receipt-items { padding: .8rem 1.2rem; }
+.ri-row {
+  display: flex; justify-content: space-between; font-size: .83rem;
+  padding: .35rem 0; border-bottom: 1px dashed var(--border-gold); color: var(--text);
+}
+.ri-row:last-child { border-bottom: none; }
+.ri-qty { color: var(--muted); font-size: .78rem; }
+.receipt-total {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .9rem 1.2rem; border-top: 1px solid var(--border-gold);
+  background: var(--white);
+}
+.receipt-total span { font-size: .82rem; color: var(--muted); }
+.receipt-total strong { color: var(--rose); font-size: 1rem; }
+.receipt-method { padding: .5rem 1.2rem; font-size: .75rem; color: var(--muted); }
+.receipt-method strong { color: var(--text); }
+
+/* Payment info */
+.payment-info {
+  background: #fdf8ec; border-radius: var(--r-sm);
+  border: 1px solid rgba(201,151,74,.25); border-left: 3px solid var(--gold);
+  padding: 1rem 1.2rem; text-align: left; margin-bottom: 1.5rem;
+}
+.pi-title { font-weight: 600; color: #7a4a00; font-size: .85rem; margin-bottom: .4rem; }
+.payment-info p { font-size: .83rem; color: #7a4a00; line-height: 1.5; }
+.pi-sub { color: var(--muted) !important; font-size: .76rem !important; margin-top: .3rem; }
+
+/* Actions */
+.succ-actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.succ-wa { font-size: .8rem; color: var(--muted); }
+.succ-wa a { color: var(--rose); font-weight: 500; }
+.succ-wa a:hover { text-decoration: underline; }
+</style>
+{% endblock %}

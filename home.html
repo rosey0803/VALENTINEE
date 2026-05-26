@@ -1,0 +1,446 @@
+{% extends 'base.html' %}
+{% block title %}Home — VALENTINÉE{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-particles">
+    {% for e,d in [('🌹','0s'),('💝','.8s'),('🎁','1.5s'),('💌','2.2s'),('🌸','.4s'),('✨','3s'),('🍫','1.1s'),('💐','2.7s')] %}
+    <span class="hp" style="animation-delay:{{d}}">{{e}}</span>
+    {% endfor %}
+  </div>
+  <div class="hero-body">
+    <div class="hero-tag">Valentine's Day <span>✦</span> Special</div>
+    <h1>Halo, <em>{{ current_user.username }}</em> 👋</h1>
+    <p>Ungkapkan perasaan lewat menfess anonim, kirimkan hadiah spesial,<br>buat love letter, dan lebih banyak lagi untuk orang tersayang.</p>
+    <div class="hero-btns">
+      <a href="{{ url_for('shop') }}" class="btn btn-gold btn-lg">🎁 Belanja Hadiah</a>
+      <a href="{{ url_for('index') }}" class="btn-hero-outline">💌 Kirim Menfess</a>
+    </div>
+  </div>
+</section>
+
+<!-- MENU CARDS -->
+<section class="sec">
+  <div class="menu-grid">
+    {% set menus = [
+      (url_for('shop'),        '🎁', 'Gift Shop',           'Bunga, cokelat, kue & hadiah romantis',     'rose'),
+      (url_for('index'),       '💌', 'Menfess',             'Kirim pesan anonim ke orang tersayang',     'wine'),
+      (url_for('feed'),        '📖', 'Feed',                'Lihat menfess orang lain & berikan reaksi', 'gold'),
+      (url_for('love_letter'), '✉️', 'Love Letter',         'Buat surat cinta yang indah & berkesan',    'green'),
+      (url_for('compatibility'),'💘','Tes Kecocokan',       'Seberapa cocok kamu dan dia?',              'purple'),
+      (url_for('wrapped'),     '✨', 'Relationship Wrapped', 'Buat highlight reel kisah cintamu!',       'dark'),
+    ] %}
+    {% for link,icon,title,desc,color in menus %}
+    <a href="{{ link }}" class="mc mc-{{color}}">
+      <div class="mc-bg"></div>
+      <div class="mc-icon">{{ icon }}</div>
+      <h3>{{ title }}</h3>
+      <p>{{ desc }}</p>
+      <span class="mc-arrow">→</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- PRODUK UNGGULAN -->
+{% if products %}
+<section class="sec">
+  <div class="sec-head">
+    <div>
+      <div class="sec-eyebrow">✦ Pilihan Terbaik</div>
+      <h2>Produk Unggulan</h2>
+    </div>
+    <a href="{{ url_for('shop') }}" class="btn btn-outline btn-sm">Lihat Semua →</a>
+  </div>
+  <div class="prod-grid">
+    {% for p in products %}
+    <div class="prod-card">
+      <div class="prod-img-wrap">
+        <img src="{{ url_for('static', filename='img/'+p.img) }}" alt="{{ p.name }}" onerror="this.src='https://placehold.co/300x200/fdf0f3/b5234e?text=♥'">
+        <div class="prod-overlay">
+          <a href="{{ url_for('add_to_cart', pid=p.id) }}" class="btn btn-gold btn-sm">+ Keranjang</a>
+        </div>
+      </div>
+      <div class="prod-info">
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.desc[:60] }}{% if p.desc|length>60 %}...{% endif %}</p>
+        <div class="prod-foot">
+          <span class="prod-price">Rp {{ p.price|format_number }}</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- MENFESS TERBARU -->
+{% if recent_menfess %}
+<section class="sec">
+  <div class="sec-head">
+    <div>
+      <div class="sec-eyebrow">✦ Terbaru</div>
+      <h2>Menfess Hari Ini</h2>
+    </div>
+    <a href="{{ url_for('feed') }}" class="btn btn-outline btn-sm">Lihat Feed →</a>
+  </div>
+  <div class="mf-grid">
+    {% for m in recent_menfess %}
+    <div class="mf-card">
+      <div class="mf-quote-mark">"</div>
+      <p>{{ m.message[:120] }}{% if m.message|length>120 %}...{% endif %}</p>
+      <div class="mf-meta">
+        <span class="mf-to">Untuk <strong>{{ m.to_name }}</strong></span>
+        <span class="mf-react">♥ {{ reactions[m.id].get('love',0) if reactions else 0 }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- WRAPPED REEL -->
+{% if recent_wrapped %}
+<section class="sec" id="wrapped-reel-section">
+  <div class="sec-head">
+    <div>
+      <div class="sec-eyebrow">✦ Stories</div>
+      <h2>Relationship Wrapped</h2>
+    </div>
+    <a href="{{ url_for('wrapped') }}" class="btn btn-outline btn-sm">+ Buat Milikmu</a>
+  </div>
+  <div class="reel-outer">
+    <button class="reel-btn reel-prev" onclick="reelScroll(-1)">‹</button>
+    <div class="reel-track" id="reel-track">
+      {% for w in recent_wrapped %}
+      <a href="{{ url_for('wrapped_show', wid=w.id) }}" class="reel-card rc-{{ loop.index % 5 }}">
+        <div class="rc-glow"></div>
+        <div class="rc-inner">
+          <div class="rc-year">✦ 2025</div>
+          <div class="rc-names">{{ w.name_self }}<br><span>&</span><br>{{ w.name_partner }}</div>
+          {% if w.relationship_type %}<div class="rc-type">{{ w.relationship_type }}</div>{% endif %}
+          {% if w.song %}<div class="rc-song">🎵 {{ w.song[:28] }}{% if w.song|length>28 %}…{% endif %}</div>{% endif %}
+          <div class="rc-stats">
+            <span>💬 {{ w.total_chats|format_number }}</span>
+            <span>📞 {{ w.total_calls }}</span>
+            <span>😤 {{ w.total_fights }}</span>
+          </div>
+          <div class="rc-cta">Lihat Story →</div>
+        </div>
+      </a>
+      {% endfor %}
+      <a href="{{ url_for('wrapped') }}" class="reel-card rc-cta-card">
+        <div class="rc-inner" style="justify-content:center;text-align:center;gap:1rem">
+          <div style="font-size:2.5rem">✨</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;font-style:italic;line-height:1.3">Buat<br>Wrapped-mu</div>
+          <div style="font-size:.74rem;opacity:.7">Ceritakan kisah cintamu ke dunia</div>
+          <div class="rc-cta">Mulai →</div>
+        </div>
+      </a>
+    </div>
+    <button class="reel-btn reel-next" onclick="reelScroll(1)">›</button>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="cta-band">
+  <div class="cta-inner">
+    <div class="cta-eyebrow">✦ Jangan Tunda</div>
+    <h2>Siap Bikin Hari-nya Berkesan?</h2>
+    <p>Ungkapkan perasaanmu sekarang — karena waktu yang tepat adalah sekarang.</p>
+    <div class="cta-btns">
+      <a href="{{ url_for('index') }}" class="btn btn-gold btn-lg">💌 Kirim Menfess</a>
+      <a href="{{ url_for('shop') }}" class="cta-btn-ghost">🎁 Gift Shop</a>
+    </div>
+  </div>
+</section>
+
+<style>
+/* ── HERO ── */
+.hero {
+  position: relative; text-align: center;
+  padding: 5rem 2rem 4.5rem; border-radius: 28px;
+  background: linear-gradient(135deg, #1a0c12, #2a1220, #3a1830);
+  margin-bottom: 3rem; overflow: hidden;
+}
+.hero-orb {
+  position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none;
+}
+.hero-orb-1 {
+  width: 350px; height: 350px; top: -80px; left: -80px;
+  background: radial-gradient(circle, rgba(181,35,78,.35), transparent 70%);
+}
+.hero-orb-2 {
+  width: 280px; height: 280px; bottom: -60px; right: -60px;
+  background: radial-gradient(circle, rgba(201,151,74,.2), transparent 70%);
+}
+.hero-particles {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+}
+.hp {
+  position: absolute; font-size: 1.5rem; opacity: .15;
+  animation: hpFloat 9s infinite ease-in-out;
+}
+.hp:nth-child(1){top:10%;left:8%;animation-delay:0s}
+.hp:nth-child(2){top:15%;right:9%;animation-delay:.7s;font-size:1.9rem}
+.hp:nth-child(3){bottom:14%;left:6%;animation-delay:1.4s}
+.hp:nth-child(4){bottom:10%;right:7%;animation-delay:2.1s;font-size:1.8rem}
+.hp:nth-child(5){top:48%;left:2%;animation-delay:.3s}
+.hp:nth-child(6){top:52%;right:2%;animation-delay:2.8s}
+.hp:nth-child(7){top:25%;left:18%;animation-delay:3.5s}
+.hp:nth-child(8){bottom:28%;right:16%;animation-delay:1.1s}
+@keyframes hpFloat {
+  0%,100%{transform:translateY(0) rotate(0)}
+  50%{transform:translateY(-18px) rotate(8deg)}
+}
+.hero-body { position: relative; z-index: 1; color: #fff; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-size: .72rem; font-weight: 500; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--gold-l); margin-bottom: 1.2rem;
+  background: rgba(201,151,74,.12); padding: .3rem .9rem; border-radius: 20px;
+  border: 1px solid rgba(201,151,74,.25);
+}
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.2rem; font-weight: 600; color: #fff;
+  margin-bottom: .8rem; letter-spacing: -.5px;
+}
+.hero h1 em { color: var(--petal); font-style: italic; }
+.hero p {
+  color: rgba(255,255,255,.7); font-size: .95rem; line-height: 1.7;
+  margin-bottom: 2rem; font-weight: 300;
+}
+.hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.btn-hero-outline {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .8rem 2.2rem; border-radius: 30px; font-size: .9rem;
+  font-weight: 500; font-family: 'Jost', sans-serif; letter-spacing: .04em;
+  border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.9);
+  transition: all .25s; background: rgba(255,255,255,.07);
+}
+.btn-hero-outline:hover { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.5); }
+
+/* ── SECTION ── */
+.sec { margin-bottom: 3.5rem; }
+.sec-head {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 1.5rem; padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-gold);
+}
+.sec-eyebrow {
+  font-size: .68rem; font-weight: 500; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: .25rem;
+}
+.sec-head h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem; font-weight: 600; color: var(--text); letter-spacing: -.3px;
+}
+
+/* ── MENU GRID ── */
+.menu-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+.mc {
+  position: relative; background: var(--white);
+  border-radius: var(--r); padding: 1.8rem 1.5rem;
+  border: 1px solid var(--border-gold); overflow: hidden;
+  transition: all .3s; display: flex; flex-direction: column;
+}
+.mc-bg {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .3s;
+}
+.mc:hover { transform: translateY(-6px); box-shadow: var(--sh-md); }
+.mc:hover .mc-bg { opacity: 1; }
+.mc-rose .mc-bg { background: linear-gradient(135deg, rgba(181,35,78,.04), transparent); }
+.mc-wine .mc-bg { background: linear-gradient(135deg, rgba(107,21,48,.04), transparent); }
+.mc-gold .mc-bg { background: linear-gradient(135deg, rgba(201,151,74,.06), transparent); }
+.mc-green .mc-bg { background: linear-gradient(135deg, rgba(26,74,46,.04), transparent); }
+.mc-purple .mc-bg { background: linear-gradient(135deg, rgba(92,26,138,.04), transparent); }
+.mc-dark .mc-bg { background: linear-gradient(135deg, rgba(26,12,18,.04), transparent); }
+.mc-icon { font-size: 2rem; margin-bottom: .7rem; }
+.mc h3 {
+  font-size: .95rem; font-weight: 600; margin-bottom: .35rem;
+  font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+}
+.mc p { font-size: .8rem; color: var(--muted); line-height: 1.45; flex: 1; }
+.mc-arrow {
+  margin-top: 1rem; font-size: .85rem; font-weight: 500;
+  transition: transform .2s; display: inline-block;
+}
+.mc:hover .mc-arrow { transform: translateX(4px); }
+.mc-rose h3, .mc-rose .mc-arrow { color: var(--rose); }
+.mc-wine h3, .mc-wine .mc-arrow { color: var(--wine); }
+.mc-gold h3, .mc-gold .mc-arrow { color: var(--gold); }
+.mc-green h3, .mc-green .mc-arrow { color: var(--green); }
+.mc-purple h3, .mc-purple .mc-arrow { color: #5c1a8a; }
+.mc-dark h3, .mc-dark .mc-arrow { color: var(--deep); }
+
+/* ── PRODUCTS ── */
+.prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px,1fr)); gap: 1.2rem; }
+.prod-card {
+  background: var(--white); border-radius: var(--r); overflow: hidden;
+  border: 1px solid var(--border-gold); transition: all .3s;
+}
+.prod-card:hover { transform: translateY(-6px); box-shadow: var(--sh-md); }
+.prod-img-wrap { height: 175px; overflow: hidden; background: rgba(181,35,78,.04); position: relative; }
+.prod-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.prod-card:hover .prod-img-wrap img { transform: scale(1.07); }
+.prod-overlay {
+  position: absolute; inset: 0; background: rgba(26,12,18,.45);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .3s;
+}
+.prod-card:hover .prod-overlay { opacity: 1; }
+.prod-info { padding: 1.1rem; }
+.prod-info h3 {
+  font-size: .93rem; font-weight: 500; margin-bottom: .25rem;
+  font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
+}
+.prod-info p { font-size: .78rem; color: var(--muted); line-height: 1.4; margin-bottom: .6rem; }
+.prod-foot { display: flex; justify-content: space-between; align-items: center; }
+.prod-price { font-weight: 600; color: var(--rose); font-size: .97rem; }
+
+/* ── MENFESS ── */
+.mf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px,1fr)); gap: 1rem; }
+.mf-card {
+  background: var(--white); border-radius: var(--r);
+  padding: 1.4rem; border: 1px solid var(--border-gold);
+  position: relative; overflow: hidden;
+  transition: all .25s;
+}
+.mf-card:hover { transform: translateY(-3px); box-shadow: var(--sh-sm); }
+.mf-quote-mark {
+  font-family: 'Cormorant Garamond', serif; font-size: 4rem;
+  color: rgba(181,35,78,.08); line-height: 1; position: absolute;
+  top: .5rem; left: 1rem; font-style: italic; pointer-events: none;
+}
+.mf-card p {
+  font-size: .86rem; color: var(--text); line-height: 1.65;
+  margin-bottom: .8rem; font-style: italic; position: relative;
+}
+.mf-meta { display: flex; justify-content: space-between; align-items: center; }
+.mf-to { font-size: .75rem; color: var(--muted); }
+.mf-to strong { color: var(--rose); }
+.mf-react { font-size: .75rem; color: var(--rose); font-weight: 500; }
+
+/* ── WRAPPED REEL ── */
+.reel-outer { position: relative; display: flex; align-items: center; gap: .6rem; }
+.reel-track {
+  display: flex; gap: 1rem; overflow-x: auto; scroll-behavior: smooth;
+  padding: .5rem .2rem 1rem; scrollbar-width: none; flex: 1;
+}
+.reel-track::-webkit-scrollbar { display: none; }
+.reel-card {
+  flex: 0 0 195px; height: 310px; border-radius: 22px;
+  position: relative; overflow: hidden; cursor: pointer;
+  transition: all .35s; text-decoration: none;
+}
+.reel-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: var(--sh-lg); }
+.rc-0,.rc-5 { background: linear-gradient(160deg, #0d0609, #6b1530, #b5234e); }
+.rc-1 { background: linear-gradient(160deg, #0d0a00, #3d2800, #c9974a); }
+.rc-2 { background: linear-gradient(160deg, #050d0f, #0a2a2e, #1a6b78); }
+.rc-3 { background: linear-gradient(160deg, #0d0609, #2a0c28, #7c3aed); }
+.rc-4 { background: linear-gradient(160deg, #060a0d, #0c2038, #1a4a8a); }
+.rc-cta-card { background: linear-gradient(160deg, #1a0c12, #2a1220, var(--wine)); }
+.rc-glow {
+  position: absolute; top: -40px; right: -40px; width: 120px; height: 120px;
+  background: rgba(255,255,255,.06); border-radius: 50%; pointer-events: none;
+}
+.rc-inner {
+  position: relative; z-index: 1; padding: 1.3rem;
+  display: flex; flex-direction: column; gap: .4rem; height: 100%; color: #fff;
+}
+.rc-year { font-size: .58rem; letter-spacing: .3rem; text-transform: uppercase; opacity: .5; }
+.rc-names {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+  font-weight: 600; line-height: 1.3; flex: 1; display: flex;
+  flex-direction: column; justify-content: center;
+}
+.rc-names span { font-family: 'Jost', sans-serif; font-size: .7rem; opacity: .6; font-weight: 300; }
+.rc-type {
+  font-size: .66rem; background: rgba(255,255,255,.12);
+  border-radius: 20px; padding: .2rem .6rem; width: fit-content;
+  border: 1px solid rgba(255,255,255,.18);
+}
+.rc-song { font-size: .66rem; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-stats { display: flex; gap: .4rem; font-size: .6rem; opacity: .6; flex-wrap: wrap; }
+.rc-cta { font-size: .7rem; font-weight: 500; opacity: .8; margin-top: auto; }
+.reel-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--white); border: 1px solid var(--border-gold);
+  font-size: 1.3rem; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; color: var(--rose);
+  flex-shrink: 0; transition: all .25s; box-shadow: var(--sh-sm); line-height: 1;
+}
+.reel-btn:hover { background: var(--rose); color: #fff; border-color: var(--rose); }
+
+/* ── CTA BAND ── */
+.cta-band {
+  background: linear-gradient(135deg, #1a0c12, #2a1220, #3a1830);
+  border-radius: 28px; overflow: hidden; position: relative;
+}
+.cta-band::before {
+  content: '';
+  position: absolute; top: -60px; left: -60px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(181,35,78,.3), transparent 70%);
+}
+.cta-band::after {
+  content: '';
+  position: absolute; bottom: -40px; right: -40px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,151,74,.18), transparent 70%);
+}
+.cta-inner {
+  position: relative; z-index: 1; text-align: center;
+  padding: 4rem 2rem; color: #fff;
+}
+.cta-eyebrow {
+  font-size: .68rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--gold-l); margin-bottom: .8rem; font-weight: 500;
+}
+.cta-inner h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.4rem; font-weight: 600; margin-bottom: .6rem; letter-spacing: -.3px;
+}
+.cta-inner p { color: rgba(255,255,255,.65); font-size: .92rem; margin-bottom: 2rem; }
+.cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.cta-btn-ghost {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .8rem 2.2rem; border-radius: 30px; font-size: .9rem;
+  border: 1px solid rgba(255,255,255,.25); color: rgba(255,255,255,.85);
+  background: rgba(255,255,255,.07); font-family: 'Jost', sans-serif;
+  letter-spacing: .04em; transition: all .25s;
+}
+.cta-btn-ghost:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); }
+
+@media (max-width: 900px) { .menu-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 600px) {
+  .hero h1 { font-size: 2.2rem; }
+  .menu-grid { grid-template-columns: 1fr 1fr; }
+  .reel-btn { display: none; }
+}
+</style>
+
+{% block scripts %}
+<script>
+function reelScroll(dir){
+  const t=document.getElementById('reel-track');
+  if(t) t.scrollBy({left:dir*440,behavior:'smooth'});
+}
+(function(){
+  const t=document.getElementById('reel-track');
+  if(!t)return;
+  let down=false,sx,sl;
+  t.addEventListener('mousedown',e=>{down=true;sx=e.pageX-t.offsetLeft;sl=t.scrollLeft;t.style.cursor='grabbing'});
+  t.addEventListener('mouseleave',()=>{down=false;t.style.cursor='grab'});
+  t.addEventListener('mouseup',()=>{down=false;t.style.cursor='grab'});
+  t.addEventListener('mousemove',e=>{if(!down)return;e.preventDefault();t.scrollLeft=sl-(e.pageX-t.offsetLeft-sx)*1.2});
+  t.style.cursor='grab';
+})();
+</script>
+{% endblock %}
+{% endblock %}

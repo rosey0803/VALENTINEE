@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% block title %}VALENTINÉE — Ungkapkan Perasaanmu{% endblock %}
+{% block content %}
+<div class="lw">
+
+  <!-- LEFT: BRAND STORY -->
+  <div class="lb">
+    <div class="lb-deco">
+      {% for e,x,y,s,d in [('🌹','8%','12%','1.6rem','0s'),('💝','85%','8%','2rem','.6s'),('🎁','6%','78%','1.4rem','1.2s'),('💌','88%','82%','1.5rem','.9s'),('🌸','45%','5%','1.2rem','1.8s'),('✨','50%','92%','1.3rem','2.4s')] %}
+      <span class="lb-float" style="left:{{x}};top:{{y}};font-size:{{s}};animation-delay:{{d}}">{{e}}</span>
+      {% endfor %}
+    </div>
+    <div class="lb-body">
+      <div class="lb-eyebrow">✦ Valentine's Day Experience</div>
+      <h1 class="lb-headline">Ungkapkan<br><em>Perasaanmu</em></h1>
+      <div class="lb-rule"></div>
+      <p class="lb-sub">Kirim menfess anonim, hadirkan hadiah istimewa, dan abadikan kisah cintamu dengan cara yang belum pernah ada sebelumnya.</p>
+      <div class="lb-feats">
+        {% for icon,label in [('💌','Menfess Anonim'),('🎁','Gift Shop Premium'),('✉️','Love Letter Maker'),('💘','Tes Kecocokan'),('✨','Relationship Wrapped'),('🔒','Aman & Terpercaya')] %}
+        <div class="lb-feat"><span>{{icon}}</span> {{label}}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: AUTH -->
+  <div class="la">
+    <div class="la-card">
+      <div class="la-tabs">
+        <button class="la-tab {% if tab != 'login' %}active{% endif %}" onclick="swTab('register',this)">Daftar Gratis</button>
+        <button class="la-tab {% if tab == 'login' %}active{% endif %}" onclick="swTab('login',this)">Sudah Punya Akun</button>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="f-register" class="la-form" style="display:{% if tab=='login' %}none{% else %}block{% endif %}">
+        <div class="la-intro">
+          <div class="la-intro-icon">🎉</div>
+          <h2>Buat Akun Baru</h2>
+          <p>Gratis & langsung bisa dipakai</p>
+        </div>
+        <form method="POST" action="{{ url_for('register') }}">
+          <div class="fg"><label>Username</label><input type="text" name="username" placeholder="Username unikmu" required minlength="3" autofocus></div>
+          <div class="fg"><label>Email</label><input type="email" name="email" placeholder="email@kamu.com" required></div>
+          <div class="fg"><label>Password</label><input type="password" name="password" placeholder="Minimal 6 karakter" required minlength="6"></div>
+          <div class="fg">
+            <label>Daftar sebagai</label>
+            <div class="role-opts">
+              <label class="role-opt">
+                <input type="radio" name="role" value="user" checked onchange="toggleAdminCode(false)">
+                <div class="ro-b"><strong>👤 User</strong><small>Belanja & kirim menfess</small></div>
+              </label>
+              <label class="role-opt">
+                <input type="radio" name="role" value="admin" onchange="toggleAdminCode(true)">
+                <div class="ro-b"><strong>👑 Admin</strong><small>Kelola konten & pesanan</small></div>
+              </label>
+            </div>
+          </div>
+          <div id="admin-code-box" class="fg" style="display:none">
+            <label>Kode Admin</label>
+            <input type="text" name="admin_code" placeholder="Kode rahasia admin...">
+          </div>
+          <button type="submit" class="btn-la-submit">Daftar Sekarang →</button>
+        </form>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="f-login" class="la-form" style="display:{% if tab=='login' %}block{% else %}none{% endif %}">
+        <div class="la-intro">
+          <div class="la-intro-icon">💕</div>
+          <h2>Selamat Datang</h2>
+          <p>Masuk ke akun VALENTINÉE kamu</p>
+        </div>
+        <form method="POST" action="{{ url_for('login') }}">
+          <div class="fg"><label>Username</label><input type="text" name="username" placeholder="Username kamu" required></div>
+          <div class="fg"><label>Password</label><input type="password" name="password" placeholder="Password" required></div>
+          <button type="submit" class="btn-la-submit">Masuk →</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+.lw {
+  display: grid; grid-template-columns: 1fr 420px; gap: 4rem;
+  min-height: 80vh; align-items: center;
+}
+
+/* Left brand */
+.lb { position: relative; padding: 2rem; }
+.lb-deco { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lb-float {
+  position: absolute; opacity: .18;
+  animation: floatLB 8s infinite ease-in-out;
+}
+@keyframes floatLB {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(8deg); }
+}
+.lb-body { position: relative; z-index: 1; }
+.lb-eyebrow {
+  font-size: .72rem; font-weight: 500; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem;
+}
+.lb-headline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 4rem; font-weight: 600; line-height: 1.05;
+  color: var(--text); margin-bottom: 1.2rem; letter-spacing: -1px;
+}
+.lb-headline em { color: var(--rose); font-style: italic; }
+.lb-rule {
+  width: 80px; height: 1px;
+  background: linear-gradient(90deg, var(--rose), var(--gold));
+  margin-bottom: 1.2rem;
+}
+.lb-sub {
+  color: var(--muted); font-size: .95rem; line-height: 1.7;
+  margin-bottom: 2rem; max-width: 460px;
+}
+.lb-feats { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+.lb-feat {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .82rem; font-weight: 400; color: var(--text);
+  background: var(--white); padding: .55rem .9rem; border-radius: var(--r-sm);
+  border: 1px solid var(--border-gold); box-shadow: var(--sh-sm);
+  transition: all .2s;
+}
+.lb-feat:hover { border-color: var(--rose); transform: translateX(3px); }
+
+/* Auth card */
+.la-card {
+  background: var(--white); border-radius: 28px;
+  padding: 2.2rem; box-shadow: var(--sh-lg);
+  border: 1px solid var(--border-gold);
+}
+.la-tabs {
+  display: flex; background: var(--ivory); border-radius: 24px;
+  padding: .3rem; gap: .2rem; margin-bottom: 1.8rem;
+  border: 1px solid var(--border-gold);
+}
+.la-tab {
+  flex: 1; padding: .52rem; border: none; background: transparent;
+  border-radius: 20px; font-size: .78rem; font-weight: 500;
+  color: var(--muted); cursor: pointer; transition: all .25s;
+  font-family: 'Jost', sans-serif; letter-spacing: .03em;
+}
+.la-tab.active {
+  background: var(--rose); color: #fff;
+  box-shadow: 0 4px 16px rgba(181,35,78,.25);
+}
+.la-intro { text-align: center; margin-bottom: 1.5rem; }
+.la-intro-icon { font-size: 2rem; margin-bottom: .4rem; }
+.la-intro h2 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.5rem;
+  font-weight: 600; font-style: italic; color: var(--rose); margin-bottom: .2rem;
+}
+.la-intro p { color: var(--muted); font-size: .83rem; }
+.role-opts { display: flex; gap: .5rem; }
+.role-opt { cursor: pointer; flex: 1; }
+.role-opt input { display: none; }
+.ro-b {
+  padding: .7rem .85rem; border: 1px solid var(--border-gold);
+  border-radius: var(--r-sm); transition: all .2s; text-align: center;
+}
+.ro-b strong { display: block; font-size: .83rem; font-weight: 500; color: var(--text); margin-bottom: .15rem; }
+.ro-b small { font-size: .7rem; color: var(--muted); }
+.role-opt input:checked + .ro-b {
+  border-color: var(--rose); background: rgba(181,35,78,.05);
+  box-shadow: 0 0 0 2px rgba(181,35,78,.12);
+}
+.btn-la-submit {
+  width: 100%; padding: .85rem; margin-top: .5rem;
+  background: var(--rose); color: #fff; border: none;
+  border-radius: 30px; font-size: .88rem; font-weight: 500;
+  cursor: pointer; transition: all .25s; font-family: 'Jost', sans-serif;
+  letter-spacing: .06em; box-shadow: 0 4px 20px rgba(181,35,78,.25);
+}
+.btn-la-submit:hover { background: var(--wine); transform: translateY(-1px); box-shadow: 0 8px 30px rgba(181,35,78,.35); }
+
+@media (max-width: 900px) { .lw { grid-template-columns: 1fr; } .lb { display: none; } }
+</style>
+<script>
+function swTab(tab, btn){
+  document.querySelectorAll('.la-form').forEach(f=>f.style.display='none');
+  document.querySelectorAll('.la-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('f-'+tab).style.display='block';
+  btn.classList.add('active');
+}
+function toggleAdminCode(show){
+  document.getElementById('admin-code-box').style.display=show?'block':'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Gift Shop — VALENTINÉE{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <h1>Gift Shop</h1>
+  <p>Pilih hadiah terbaik untuk orang tersayang</p>
+</div>
+
+<div class="cat-bar">
+  {% for val,lbl in [('','Semua'),('bunga','🌹 Bunga'),('cokelat','🍫 Cokelat'),('cake','🎂 Cake'),('hampers','🎁 Hampers'),('lainnya','✨ Lainnya')] %}
+  <a href="{{ url_for('shop', cat=val) }}" class="cbt {% if active_cat==val %}active{% endif %}">{{ lbl }}</a>
+  {% endfor %}
+</div>
+
+{% if products %}
+<div class="sg">
+  {% for p in products %}
+  <div class="sc">
+    <div class="sc-img">
+      <img src="{{ url_for('static', filename='img/'+p.img) }}" alt="{{ p.name }}" onerror="this.src='https://placehold.co/300x200/fdf0f3/b5234e?text=♥'">
+      {% if p.stock and p.stock < 5 %}<div class="sc-badge">⚡ Hampir Habis</div>{% endif %}
+      <div class="sc-hover-overlay">
+        {% if p.stock == 0 %}
+          <span class="btn btn-sm" style="background:var(--muted);color:#fff;cursor:not-allowed">Stok Habis</span>
+        {% else %}
+          <a href="{{ url_for('add_to_cart', pid=p.id) }}" class="btn btn-gold btn-sm">Tambah ke Keranjang</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="sc-info">
+      <div class="sc-cat">{{ p.category if p.category else 'Gift' }}</div>
+      <h3>{{ p.name }}</h3>
+      <p>{{ p.desc }}</p>
+      {% if p.stock %}<div class="sc-stock">Stok: {{ p.stock }}</div>{% endif %}
+      <div class="sc-foot">
+        <span class="sc-price">Rp {{ p.price|format_number }}</span>
+        {% if p.stock != 0 %}
+        <a href="{{ url_for('add_to_cart', pid=p.id) }}" class="btn btn-primary btn-sm">+ Tambah</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="es-icon">🛍️</div>
+  <h3>Belum ada produk</h3>
+  <p>Produk sedang disiapkan untuk kamu.</p>
+  <a href="{{ url_for('shop') }}" class="btn btn-outline">Muat Ulang</a>
+</div>
+{% endif %}
+
+<div class="shop-guar">
+  {% for icon,text in [('🚚','Gratis Ongkir'),('🎀','Gift Wrapping Gratis'),('💌','Pesan Dirahasiakan'),('🔒','Pembayaran Aman')] %}
+  <div class="sg-item"><span>{{icon}}</span><span>{{text}}</span></div>
+  {% endfor %}
+</div>
+
+<style>
+.cat-bar {
+  display: flex; gap: .4rem; flex-wrap: wrap;
+  justify-content: center; margin-bottom: 2.5rem;
+}
+.cbt {
+  padding: .42rem 1.1rem; border-radius: 30px; font-size: .8rem;
+  font-weight: 400; color: var(--muted); background: var(--white);
+  border: 1px solid var(--border-gold); transition: all .22s; letter-spacing: .02em;
+}
+.cbt:hover { color: var(--rose); border-color: rgba(181,35,78,.3); }
+.cbt.active {
+  background: var(--rose); color: #fff; border-color: var(--rose);
+  box-shadow: 0 4px 16px rgba(181,35,78,.25);
+}
+.sg {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(245px,1fr));
+  gap: 1.3rem; margin-bottom: 3rem;
+}
+.sc {
+  background: var(--white); border-radius: var(--r); overflow: hidden;
+  border: 1px solid var(--border-gold); transition: all .3s;
+}
+.sc:hover { transform: translateY(-6px); box-shadow: var(--sh-md); }
+.sc-img {
+  height: 200px; overflow: hidden; background: rgba(181,35,78,.04);
+  position: relative;
+}
+.sc-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s; }
+.sc:hover .sc-img img { transform: scale(1.07); }
+.sc-badge {
+  position: absolute; top: .7rem; left: .7rem;
+  background: var(--gold); color: var(--noir);
+  font-size: .64rem; font-weight: 600; padding: .22rem .6rem;
+  border-radius: 6px; letter-spacing: .04em;
+}
+.sc-hover-overlay {
+  position: absolute; inset: 0; background: rgba(26,12,18,.5);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .3s;
+}
+.sc:hover .sc-hover-overlay { opacity: 1; }
+.sc-info { padding: 1.2rem; }
+.sc-cat {
+  font-size: .66rem; font-weight: 500; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: .35rem;
+}
+.sc-info h3 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+  font-weight: 600; margin-bottom: .3rem;
+}
+.sc-info p { font-size: .8rem; color: var(--muted); line-height: 1.45; margin-bottom: .5rem; flex: 1; }
+.sc-stock { font-size: .72rem; color: var(--muted); margin-bottom: .6rem; }
+.sc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: .4rem; }
+.sc-price { font-weight: 600; color: var(--rose); font-size: 1rem; }
+.empty-state {
+  text-align: center; padding: 5rem 2rem;
+}
+.es-icon { font-size: 4rem; margin-bottom: 1rem; }
+.empty-state h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem; color: var(--text); margin-bottom: .4rem;
+}
+.empty-state p { color: var(--muted); margin-bottom: 1.5rem; }
+.shop-guar {
+  display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+  padding: 1.3rem 1.5rem; background: var(--white);
+  border-radius: var(--r); border: 1px solid var(--border-gold);
+}
+.sg-item {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .8rem; font-weight: 400; color: var(--muted);
+}
+.sg-item span:first-child { font-size: 1.1rem; }
+</style>
+{% endblock %}

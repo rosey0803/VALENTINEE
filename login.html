@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Masuk — VALENTINÉE{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-deco">
+    {% for e,d in [('🌹','0s'),('💝','.8s'),('🎁','1.6s'),('💌','.4s'),('🌸','2.2s')] %}
+    <span class="auth-float" style="animation-delay:{{d}}">{{e}}</span>
+    {% endfor %}
+  </div>
+  <div class="auth-card">
+    <div class="auth-brand">Valentinée</div>
+    <div class="auth-icon">💕</div>
+    <h1>Selamat Datang</h1>
+    <p>Masuk ke akun VALENTINÉE kamu</p>
+    <form method="POST" action="">
+      <div class="fg"><label>Username</label><input type="text" name="username" required autofocus placeholder="Username kamu"></div>
+      <div class="fg"><label>Password</label><input type="password" name="password" required placeholder="Password"></div>
+      <button type="submit" class="btn-auth">Masuk →</button>
+    </form>
+    <p class="auth-switch">Belum punya akun? <a href="{{ url_for('landing') }}">Daftar gratis</a></p>
+  </div>
+</div>
+<style>
+.auth-page {
+  min-height: 75vh; display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.auth-deco { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.auth-float {
+  position: absolute; opacity: .12; font-size: 2rem;
+  animation: authFloat 7s infinite ease-in-out;
+}
+.auth-float:nth-child(1){top:10%;left:10%}
+.auth-float:nth-child(2){top:20%;right:12%;font-size:2.5rem;animation-delay:.7s}
+.auth-float:nth-child(3){bottom:20%;left:8%;animation-delay:1.5s}
+.auth-float:nth-child(4){bottom:12%;right:10%;font-size:2.2rem;animation-delay:2.2s}
+.auth-float:nth-child(5){top:50%;left:4%;animation-delay:.4s}
+@keyframes authFloat {
+  0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-18px) rotate(7deg)}
+}
+.auth-card {
+  background: var(--white); border-radius: 28px; padding: 2.8rem;
+  width: 100%; max-width: 400px; box-shadow: var(--sh-lg);
+  border: 1px solid var(--border-gold); text-align: center; position: relative; z-index: 1;
+}
+.auth-brand {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+  font-style: italic; color: var(--gold); letter-spacing: .05em; margin-bottom: 1rem;
+}
+.auth-icon { font-size: 2.5rem; margin-bottom: .8rem; }
+.auth-card h1 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.7rem;
+  font-weight: 600; color: var(--rose); margin-bottom: .3rem;
+}
+.auth-card p { color: var(--muted); font-size: .85rem; margin-bottom: 1.8rem; }
+.auth-card .fg { text-align: left; }
+.btn-auth {
+  width: 100%; padding: .88rem; background: var(--rose); color: #fff;
+  border: none; border-radius: 30px; font-size: .88rem; font-weight: 500;
+  cursor: pointer; transition: all .25s; font-family: 'Jost', sans-serif;
+  letter-spacing: .05em; box-shadow: 0 4px 20px rgba(181,35,78,.25); margin-top: .3rem;
+}
+.btn-auth:hover { background: var(--wine); transform: translateY(-1px); box-shadow: 0 8px 30px rgba(181,35,78,.35); }
+.auth-switch { margin-top: 1.3rem; color: var(--muted); font-size: .83rem; }
+.auth-switch a { color: var(--rose); font-weight: 500; }
+.auth-switch a:hover { text-decoration: underline; }
+</style>
+{% endblock %}

@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block title %}Keranjang — VALENTINÉE{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <h1>Keranjang Belanja</h1>
+</div>
+
+{% if cart %}
+<div class="cw">
+  <div class="cm">
+    <div class="card">
+      <div class="card-head">
+        <h3>Produk Dipilih</h3>
+        <span class="item-count">{{ cart|length }} item</span>
+      </div>
+      <div class="cart-items">
+        {% for item in cart %}
+        <div class="cr" data-id="{{ item.id }}">
+          <div class="cr-img">
+            <img src="{{ url_for('static', filename='img/'+item.img) }}" alt="{{ item.name }}" onerror="this.src='https://placehold.co/72x72/fdf0f3/b5234e?text=♥'">
+          </div>
+          <div class="cr-info">
+            <strong>{{ item.name }}</strong>
+            <span class="cr-price" data-price="{{ item.price }}">Rp {{ item.price|format_number }}</span>
+          </div>
+          <div class="qc" data-id="{{ item.id }}">
+            <button class="qbtn minus">−</button>
+            <span class="qn">{{ item.qty }}</span>
+            <button class="qbtn plus">+</button>
+          </div>
+          <strong class="cr-sub">Rp {{ (item.price*item.qty)|format_number }}</strong>
+          <button class="rb" data-id="{{ item.id }}" title="Hapus">✕</button>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="cart-extras">
+      <div class="ce-item"><span>🎀</span> Gift wrapping gratis untuk semua produk</div>
+      <div class="ce-item"><span>💌</span> Tambahkan pesan personal saat checkout</div>
+      <div class="ce-item"><span>🚚</span> Gratis ongkir ke seluruh Indonesia</div>
+    </div>
+  </div>
+
+  <div class="cs">
+    <div class="card summary-card">
+      <h3>Ringkasan Pesanan</h3>
+      <div class="sum-rows">
+        <div class="sum-row"><span>Subtotal</span><span>Rp <span id="ct">{{ total|format_number }}</span></span></div>
+        <div class="sum-row sum-free"><span>Ongkos Kirim</span><span>Gratis 🎉</span></div>
+        <div class="sum-row sum-free"><span>Gift Wrapping</span><span>Gratis 🎀</span></div>
+      </div>
+      <div class="sum-total">
+        <span>Total</span>
+        <span>Rp <span id="ct2">{{ total|format_number }}</span></span>
+      </div>
+      <a href="{{ url_for('checkout') }}" class="btn-checkout">
+        Checkout Sekarang
+        <span>→</span>
+      </a>
+      <a href="{{ url_for('shop') }}" class="btn-continue">← Lanjut Belanja</a>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<div class="cart-empty">
+  <div class="ce-icon">🛒</div>
+  <h2>Keranjang Kosong</h2>
+  <p>Yuk pilih hadiah spesial untuk orang tersayang!</p>
+  <a href="{{ url_for('shop') }}" class="btn btn-primary btn-lg">Mulai Belanja 🎁</a>
+</div>
+{% endif %}
+
+<style>
+.cw { display: grid; grid-template-columns: 1fr 290px; gap: 1.5rem; align-items: start; }
+.card-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1.2rem; padding-bottom: .9rem; border-bottom: 1px solid var(--border-gold);
+}
+.card-head h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600; }
+.item-count {
+  font-size: .72rem; font-weight: 500; letter-spacing: .06em;
+  color: var(--muted); background: var(--ivory); padding: .2rem .65rem;
+  border-radius: 20px; border: 1px solid var(--border-gold);
+}
+.cart-items { display: flex; flex-direction: column; gap: 0; }
+.cr {
+  display: grid; grid-template-columns: 72px 1fr auto auto auto;
+  gap: 1rem; align-items: center; padding: 1.1rem 0;
+  border-bottom: 1px solid var(--border-gold); transition: background .2s;
+}
+.cr:last-child { border-bottom: none; }
+.cr:hover { background: var(--ivory); margin: 0 -1.75rem; padding: 1.1rem 1.75rem; border-radius: var(--r-xs); }
+.cr-img {
+  width: 72px; height: 72px; border-radius: 12px; overflow: hidden;
+  background: rgba(181,35,78,.05); flex-shrink: 0;
+}
+.cr-img img { width: 100%; height: 100%; object-fit: cover; }
+.cr-info { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.cr-info strong { font-size: .9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-price { font-size: .78rem; color: var(--rose); font-weight: 500; }
+.qc { display: flex; align-items: center; gap: .4rem; }
+.qbtn {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid var(--border-gold); background: var(--ivory);
+  font-size: 1rem; cursor: pointer; display: flex; align-items: center;
+  justify-content: center; transition: all .2s; font-family: 'Jost', sans-serif; color: var(--text);
+}
+.qbtn:hover { border-color: var(--rose); color: var(--rose); background: rgba(181,35,78,.06); }
+.qn { font-weight: 600; min-width: 20px; text-align: center; font-size: .9rem; }
+.cr-sub { color: var(--rose); white-space: nowrap; font-size: .92rem; font-weight: 600; }
+.rb {
+  background: none; border: none; color: var(--muted); cursor: pointer;
+  font-size: .85rem; padding: .3rem; border-radius: 50%; transition: all .2s;
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+}
+.rb:hover { color: var(--wine); background: rgba(107,21,48,.08); }
+
+/* Cart extras */
+.cart-extras {
+  margin-top: 1rem; padding: 1.1rem 1.5rem;
+  background: var(--white); border-radius: var(--r);
+  border: 1px solid var(--border-gold);
+  display: flex; flex-direction: column; gap: .6rem;
+}
+.ce-item {
+  display: flex; align-items: center; gap: .6rem;
+  font-size: .8rem; color: var(--muted); font-weight: 300;
+}
+.ce-item span:first-child { font-size: 1rem; }
+
+/* Summary */
+.summary-card { position: sticky; top: 84px; }
+.summary-card h3 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600;
+  margin-bottom: 1.2rem; padding-bottom: .9rem; border-bottom: 1px solid var(--border-gold);
+}
+.sum-rows { display: flex; flex-direction: column; gap: .55rem; margin-bottom: 1rem; }
+.sum-row {
+  display: flex; justify-content: space-between;
+  font-size: .83rem; color: var(--muted);
+}
+.sum-free span:last-child { color: #1a4a2e; font-weight: 500; }
+.sum-total {
+  display: flex; justify-content: space-between;
+  border-top: 1px solid var(--border-gold); padding-top: 1rem;
+  font-weight: 600; color: var(--rose); font-size: 1rem; margin-bottom: 1.3rem;
+}
+.btn-checkout {
+  display: flex; justify-content: space-between; align-items: center;
+  width: 100%; padding: .9rem 1.3rem;
+  background: var(--rose); color: #fff; border-radius: 30px;
+  font-size: .88rem; font-weight: 500; letter-spacing: .05em;
+  font-family: 'Jost', sans-serif; transition: all .25s;
+  box-shadow: 0 4px 20px rgba(181,35,78,.25); margin-bottom: .6rem;
+}
+.btn-checkout:hover {
+  background: var(--wine); transform: translateY(-1px);
+  box-shadow: 0 8px 30px rgba(181,35,78,.35);
+}
+.btn-continue {
+  display: block; text-align: center; font-size: .78rem;
+  color: var(--muted); font-family: 'Jost', sans-serif;
+  padding: .4rem; transition: color .2s;
+}
+.btn-continue:hover { color: var(--rose); }
+
+/* Empty */
+.cart-empty { text-align: center; padding: 6rem 2rem; }
+.ce-icon { font-size: 5rem; margin-bottom: 1.2rem; }
+.cart-empty h2 {
+  font-family: 'Cormorant Garamond', serif; font-size: 2rem;
+  color: var(--text); margin-bottom: .6rem;
+}
+.cart-empty p { color: var(--muted); margin-bottom: 2rem; }
+
+@media (max-width: 768px) { .cw { grid-template-columns: 1fr; } .cr { grid-template-columns: 60px 1fr auto; } }
+</style>
+
+{% block scripts %}
+<script>
+function fmt(n){return new Intl.NumberFormat('id-ID').format(n)}
+function setTotal(t){
+  document.getElementById('ct').innerText=fmt(t);
+  const el=document.getElementById('ct2');
+  if(el)el.innerText=fmt(t);
+}
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('plus')){
+    const c=e.target.closest('.qc');updateQ(parseInt(c.dataset.id),'increase',c);
+  }
+  if(e.target.classList.contains('minus')){
+    const c=e.target.closest('.qc');updateQ(parseInt(c.dataset.id),'decrease',c);
+  }
+  if(e.target.classList.contains('rb'))removeItem(parseInt(e.target.dataset.id));
+});
+function updateQ(id,action,ctrl){
+  fetch(`/update_cart_ajax/${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})})
+  .then(r=>r.json()).then(d=>{
+    if(d.success){
+      ctrl.querySelector('.qn').innerText=d.updated_qty;
+      const row=document.querySelector(`.cr[data-id='${id}']`);
+      if(row){
+        const price=parseInt(row.querySelector('.cr-price').dataset.price);
+        row.querySelector('.cr-sub').innerText='Rp '+fmt(price*d.updated_qty);
+      }
+      setTotal(d.total);
+    }
+  });
+}
+function removeItem(id){
+  fetch(`/remove_cart_ajax/${id}`,{method:'POST'}).then(r=>r.json()).then(d=>{
+    if(d.success){
+      const row=document.querySelector(`.cr[data-id='${id}']`);
+      if(row)row.remove();
+      setTotal(d.total);
+      if(d.total==0)location.reload();
+    }
+  });
+}
+</script>
+{% endblock %}
+{% endblock %}

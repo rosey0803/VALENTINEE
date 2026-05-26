@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% block title %}Hasil Kecocokan — VALENTINÉE{% endblock %}
+{% block content %}
+{% set rd = result.result_data %}
+{% set score = result.score %}
+
+<div class="res-wrap">
+  <!-- HERO -->
+  <div class="res-hero">
+    <div class="rh-orb rh-orb-1"></div>
+    <div class="rh-orb rh-orb-2"></div>
+    <div class="rh-body">
+      <div class="rh-eyebrow">✦ Hasil Kecocokan</div>
+      <h1>{{ result.name_a }} <span>&</span> {{ result.name_b }}</h1>
+      <div class="score-ring">
+        <svg viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="82" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/>
+          <circle cx="100" cy="100" r="82" fill="none" stroke="white" stroke-width="12"
+                  stroke-dasharray="515" stroke-dashoffset="515" stroke-linecap="round"
+                  id="score-arc" transform="rotate(-90 100 100)"/>
+        </svg>
+        <div class="score-inner">
+          <span class="score-num" id="score-num">0</span>
+          <span class="score-pct">%</span>
+          <span class="score-word">Cocok</span>
+        </div>
+      </div>
+      <div class="rh-type">{{ rd.rel if rd.rel else 'Pasangan Unik' }}</div>
+      <p class="rh-comment">{{ rd.comment if rd.comment else '' }}</p>
+    </div>
+  </div>
+
+  <!-- BREAKDOWN -->
+  <div class="res-grid">
+    <div class="card">
+      <div class="res-sec-title">Breakdown Skor</div>
+      {% set bars = [
+        ('Komunikasi & Jawaban', result.answer_score, 'var(--rose)'),
+        ('MBTI Personality', result.mbti_score, '#7c3aed'),
+        ('Zodiak', result.zodiac_score, 'var(--gold)'),
+        ('Gaya Hidup', result.lifestyle_score, '#1a4a2e'),
+      ] %}
+      {% for label, val, color in bars %}
+      <div class="bar-row">
+        <div class="bar-label">{{ label }}</div>
+        <div class="bar-track">
+          <div class="bar-fill" data-val="{{ val }}" style="background:{{ color }};width:0%"></div>
+        </div>
+        <div class="bar-num" style="color:{{ color }}">{{ val }}%</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="res-right">
+      <!-- Profile -->
+      <div class="card" style="margin-bottom:1rem">
+        <div class="res-sec-title">Profil Keduanya</div>
+        <div class="profile-grid">
+          <div class="profile-col">
+            <div class="profile-name">💗 {{ result.name_a }}</div>
+            {% if result.mbti_a %}<div class="profile-tag">{{ result.mbti_a }}</div>{% endif %}
+            {% if result.zodiac_a %}<div class="profile-tag">{{ result.zodiac_a }}</div>{% endif %}
+            <div class="profile-tag">Anak ke-{{ result.birth_order_a }}</div>
+          </div>
+          <div class="profile-vs">💑</div>
+          <div class="profile-col profile-col-b">
+            <div class="profile-name">💙 {{ result.name_b }}</div>
+            {% if result.mbti_b %}<div class="profile-tag profile-tag-b">{{ result.mbti_b }}</div>{% endif %}
+            {% if result.zodiac_b %}<div class="profile-tag profile-tag-b">{{ result.zodiac_b }}</div>{% endif %}
+            <div class="profile-tag profile-tag-b">Anak ke-{{ result.birth_order_b }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kekuatan & Tantangan -->
+      <div class="card">
+        <div class="res-sec-title">Kekuatan & Tantangan</div>
+        <div class="sw-label">✅ Kekuatan</div>
+        <div class="sw-box sw-green">{{ rd.strength if rd.strength else '-' }}</div>
+        <div class="sw-label" style="margin-top:.9rem">⚠️ Tantangan</div>
+        <div class="sw-box sw-gold">{{ rd.weakness if rd.weakness else '-' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAGS -->
+  <div class="card" style="margin-top:1.5rem;text-align:center">
+    <div class="res-sec-title" style="text-align:center">Tipe Hubungan Kalian</div>
+    <div class="tag-list">
+      {% if score >= 85 %}
+        {% for t in ['Soulmate','Chemistry tinggi','Komunikasi lancar','Nilai selaras','Jangka panjang'] %}
+        <span class="rtag rtag-green">✓ {{ t }}</span>{% endfor %}
+      {% elif score >= 70 %}
+        {% for t in ['Berpotensi besar','Perlu kompromi','Ada chemistry','Mau belajar'] %}
+        <span class="rtag rtag-blue">⚡ {{ t }}</span>{% endfor %}
+      {% elif score >= 55 %}
+        {% for t in ['Butuh usaha','Beda karakter','Saling melengkapi','Growth mindset'] %}
+        <span class="rtag rtag-gold">🌱 {{ t }}</span>{% endfor %}
+      {% else %}
+        {% for t in ['Opposite attract?','Challenge mode ON','Banyak pelajaran','Sabar adalah kunci'] %}
+        <span class="rtag rtag-rose">🔥 {{ t }}</span>{% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="res-actions">
+    <a href="{{ url_for('compatibility') }}" class="btn btn-primary btn-lg">🔄 Tes Lagi</a>
+    <a href="{{ url_for('home') }}" class="btn btn-outline btn-lg">Home</a>
+    <a href="{{ url_for('shop') }}" class="btn btn-ghost btn-lg">🎁 Kirim Hadiah</a>
+  </div>
+  <p style="text-align:center;color:var(--muted);font-size:.75rem;margin-top:1rem">
+    Diuji pada {{ result.created_at|format_date }} · Untuk hiburan, bukan saran profesional 😊
+  </p>
+</div>
+
+<style>
+.res-wrap { max-width: 900px; margin: 0 auto; }
+
+/* Hero */
+.res-hero {
+  background: linear-gradient(135deg, #1a0c12, #2a1220, #6b1530);
+  border-radius: 28px; padding: 4rem 2rem; text-align: center;
+  color: #fff; margin-bottom: 2rem; position: relative; overflow: hidden;
+}
+.rh-orb { position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none; }
+.rh-orb-1 { width: 300px; height: 300px; top: -80px; left: -60px; background: radial-gradient(circle, rgba(181,35,78,.4), transparent 70%); }
+.rh-orb-2 { width: 250px; height: 250px; bottom: -60px; right: -50px; background: radial-gradient(circle, rgba(201,151,74,.2), transparent 70%); }
+.rh-body { position: relative; z-index: 1; }
+.rh-eyebrow { font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-l); margin-bottom: .8rem; font-weight: 500; }
+.res-hero h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 600; margin-bottom: 1.5rem; }
+.res-hero h1 span { color: var(--petal); font-style: italic; }
+.score-ring { position: relative; width: 165px; height: 165px; margin: 0 auto 1.3rem; }
+.score-ring svg { width: 100%; height: 100%; }
+.score-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.score-num { font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 700; line-height: 1; }
+.score-pct { font-size: 1.1rem; margin-top: -.2rem; }
+.score-word { font-size: .75rem; opacity: .75; margin-top: .1rem; letter-spacing: .08em; }
+.rh-type { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; margin-bottom: .4rem; }
+.rh-comment { font-size: .88rem; opacity: .8; max-width: 480px; margin: 0 auto; line-height: 1.6; }
+
+/* Grid */
+.res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.res-right { display: flex; flex-direction: column; gap: 1.5rem; }
+.res-sec-title {
+  font-size: .68rem; font-weight: 500; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 1.1rem;
+  padding-bottom: .6rem; border-bottom: 1px solid var(--border-gold);
+}
+
+/* Bars */
+.bar-row { display: flex; align-items: center; gap: .8rem; margin-bottom: .9rem; }
+.bar-label { font-size: .78rem; color: var(--muted); min-width: 155px; flex-shrink: 0; }
+.bar-track { flex: 1; height: 8px; background: var(--border-gold); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 1.2s cubic-bezier(.25,1,.5,1); }
+.bar-num { font-size: .8rem; font-weight: 600; min-width: 36px; text-align: right; }
+
+/* Profile */
+.profile-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: .8rem; align-items: start; }
+.profile-col { display: flex; flex-direction: column; gap: .3rem; }
+.profile-col-b { align-items: flex-end; }
+.profile-name { font-weight: 600; font-size: .88rem; margin-bottom: .25rem; }
+.profile-tag {
+  display: inline-block; background: rgba(181,35,78,.09); color: var(--rose);
+  font-size: .72rem; font-weight: 500; padding: .15rem .55rem; border-radius: 20px; width: fit-content;
+}
+.profile-tag-b { background: rgba(21,101,192,.09); color: #1565c0; }
+.profile-vs { font-size: 2rem; text-align: center; }
+
+/* SW boxes */
+.sw-label { font-size: .74rem; font-weight: 500; color: var(--muted); margin-bottom: .4rem; letter-spacing: .04em; }
+.sw-box { padding: .8rem 1rem; border-radius: var(--r-xs); font-size: .83rem; line-height: 1.55; }
+.sw-green { background: #f0faf4; color: var(--green); border-left: 3px solid #2e7d32; }
+.sw-gold { background: #fdf8ec; color: #7a4a00; border-left: 3px solid var(--gold); }
+
+/* Tags */
+.tag-list { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin-top: .8rem; }
+.rtag { padding: .3rem 1rem; border-radius: 20px; font-size: .78rem; font-weight: 500; }
+.rtag-green { background: #f0faf4; color: var(--green); border: 1px solid rgba(26,74,46,.15); }
+.rtag-blue { background: #f0f4fd; color: #0f2a5c; border: 1px solid rgba(15,42,92,.12); }
+.rtag-gold { background: #fdf8ec; color: #7a4a00; border: 1px solid rgba(201,151,74,.2); }
+.rtag-rose { background: rgba(181,35,78,.07); color: var(--rose); border: 1px solid rgba(181,35,78,.18); }
+
+.res-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+
+@media (max-width: 768px) { .res-grid { grid-template-columns: 1fr; } .profile-grid { grid-template-columns: 1fr; } .profile-vs { display: none; } }
+</style>
+
+<script>
+const targetScore = {{ result.score }};
+const arc = document.getElementById('score-arc');
+const numEl = document.getElementById('score-num');
+const circ = 515;
+let cur = 0;
+const iv = setInterval(()=>{
+  cur = Math.min(cur + 1.5, targetScore);
+  numEl.textContent = Math.round(cur);
+  arc.style.strokeDashoffset = circ - (cur/100)*circ;
+  if(cur >= targetScore) clearInterval(iv);
+}, 18);
+setTimeout(()=>{
+  document.querySelectorAll('.bar-fill').forEach(b=>{ b.style.width = b.dataset.val+'%'; });
+}, 400);
+</script>
+{% endblock %}

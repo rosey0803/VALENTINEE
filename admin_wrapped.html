@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Manajemen Wrapped — Admin{% endblock %}
+{% block content %}
+
+<div class="adm-banner" style="background:linear-gradient(135deg,#0f0520,#7c3aed,#e91e63);color:#fff;border-radius:20px;padding:1.5rem 2rem;margin-bottom:1.8rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+  <div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:1.7rem;margin-bottom:.2rem">✨ Manajemen Wrapped</h1>
+    <p style="font-size:.88rem;opacity:.85">Lihat & kelola semua data Relationship Wrapped user</p>
+  </div>
+  <a href="{{ url_for('admin_panel') }}" class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.3)">← Admin Panel</a>
+</div>
+
+<!-- STATS -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem">
+  {% for icon,val,lbl in [
+    ('✨', all_wrapped|length, 'Total Wrapped'),
+    ('💬', all_wrapped|sum(attribute='total_chats'), 'Total Chat Tercatat'),
+    ('💕', all_wrapped|length, 'Couple Stories'),
+  ] %}
+  <div style="background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:1.1rem;text-align:center;box-shadow:var(--sh-sm)">
+    <div style="font-size:1.8rem">{{ icon }}</div>
+    <div style="font-size:1.4rem;font-weight:700;color:var(--rose)">{{ val }}</div>
+    <div style="font-size:.73rem;color:var(--muted)">{{ lbl }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- TABLE -->
+<div class="card">
+  <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)">
+    <h3 style="font-size:.98rem;font-weight:700">Semua Wrapped Data</h3>
+    <span style="background:var(--rose-s);color:var(--rose);font-size:.73rem;font-weight:700;padding:.12rem .5rem;border-radius:20px">{{ all_wrapped|length }}</span>
+  </div>
+
+  {% if all_wrapped %}
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>User</th>
+        <th>Pasangan</th>
+        <th>Lagu</th>
+        <th>Tipe</th>
+        <th>Stats</th>
+        <th>Tgl</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for w in all_wrapped %}
+    <tr>
+      <td>{{ w.id }}</td>
+      <td style="font-size:.82rem">{{ w.username or 'Tamu' }}</td>
+      <td>
+        <div style="font-weight:600;color:var(--rose)">{{ w.name_self }}</div>
+        <div style="font-size:.78rem;color:var(--muted)">& {{ w.name_partner }}</div>
+      </td>
+      <td style="font-size:.82rem;max-width:140px">
+        {% if w.song %}
+        <span style="background:var(--rose-s);color:var(--rose);padding:.15rem .5rem;border-radius:10px;font-size:.75rem">🎵 {{ w.song[:30] }}{% if w.song|length>30 %}...{% endif %}</span>
+        {% else %}-{% endif %}
+      </td>
+      <td style="font-size:.78rem">{{ w.relationship_type or '-' }}</td>
+      <td style="font-size:.78rem;color:var(--muted)">
+        💬{{ w.total_chats|format_number }}
+        📞{{ w.total_calls }}
+        😤{{ w.total_fights }}
+      </td>
+      <td style="font-size:.74rem;color:var(--muted)">{{ w.created_at|format_date }}</td>
+      <td>
+        <a href="{{ url_for('wrapped_show', wid=w.id) }}" class="btn btn-outline btn-sm">👁️ Lihat</a>
+        <a href="{{ url_for('admin_delete_wrapped', wid=w.id) }}"
+           onclick="return confirm('Hapus wrapped #{{ w.id }}?')"
+           class="btn btn-danger btn-sm" style="margin-top:.2rem">🗑️</a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:3rem;color:var(--muted)">
+    <div style="font-size:3rem">✨</div>
+    <p style="margin-top:.5rem">Belum ada data Wrapped.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

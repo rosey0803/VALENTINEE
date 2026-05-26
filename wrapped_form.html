@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Relationship Wrapped — VALENTINÉE{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <h1>Relationship Wrapped</h1>
+  <p>Buat highlight reel hubunganmu — seperti Spotify Wrapped, tapi untuk cinta 💕</p>
+</div>
+
+<div class="wf-layout">
+  <div class="card wf-form">
+    <form method="POST" action="{{ url_for('wrapped') }}" id="wrapped-form">
+
+      <div class="wf-sec">
+        <div class="wf-sec-title">Tentang Kalian</div>
+        <div class="wf-row">
+          <div class="fg"><label>Namamu *</label><input type="text" name="name_self" placeholder="Nama kamu" required></div>
+          <div class="fg"><label>Nama Pasangan *</label><input type="text" name="name_partner" placeholder="Nama dia" required></div>
+        </div>
+      </div>
+
+      <div class="wf-sec">
+        <div class="wf-sec-title">Awal Pertemuan</div>
+        <div class="wf-row">
+          <div class="fg"><label>Tanggal Pertama Ketemu</label><input type="date" name="first_meet"></div>
+          <div class="fg"><label>Ceritanya...</label><input type="text" name="first_meet_story" placeholder="e.g. Ketemu di kafe waktu hujan..."></div>
+        </div>
+      </div>
+
+      <div class="wf-sec">
+        <div class="wf-sec-title">Lagu Kalian</div>
+        <div class="fg"><label>Lagu Favorit</label><input type="text" name="song" placeholder="Judul lagu — Nama Artis"></div>
+      </div>
+
+      <div class="wf-sec">
+        <div class="wf-sec-title">Kenangan</div>
+        <div class="fg"><label>Momen paling berkesan</label><textarea name="memory" rows="3" placeholder="Ceritakan momen yang paling kamu ingat bersama dia..."></textarea></div>
+        <div class="fg"><label>Momen paling kacau 😅</label><textarea name="chaotic_moment" rows="2" placeholder="Momen yang bikin ketawa kalau diinget..."></textarea></div>
+      </div>
+
+      <div class="wf-sec">
+        <div class="wf-sec-title">Stats Hubungan</div>
+        <div class="wf-row-3">
+          <div class="fg"><label>💬 Total Chat</label><input type="number" name="total_chats" placeholder="e.g. 50000" min="0"></div>
+          <div class="fg"><label>📞 Total Telepon</label><input type="number" name="total_calls" placeholder="e.g. 200" min="0"></div>
+          <div class="fg"><label>😤 Baper / Berantem</label><input type="number" name="total_fights" placeholder="e.g. 12" min="0"></div>
+        </div>
+      </div>
+
+      <div class="wf-sec">
+        <div class="wf-sec-title">Tipe Hubungan</div>
+        <div class="rtype-grid">
+          {% for t in ['The Sweet Duo 🍬','The Chaotic Lovers ⚡','The Quiet Soulmates 🌙','The Adventure Buddies 🌍','The Best Friends First 🤝','The Ride or Die 🔥','The Healing Couple 🌸','The Unpredictable Pair 🎲'] %}
+          <label class="rtype-opt">
+            <input type="radio" name="relationship_type" value="{{ t }}">
+            <span>{{ t }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="wf-sec" style="border-bottom:none;margin-bottom:0">
+        <div class="wf-sec-title">Pesan Penutup</div>
+        <div class="fg"><label>Pesanmu untuk dia</label><textarea name="final_message" rows="3" placeholder="Tuliskan pesan spesialmu di sini..."></textarea></div>
+      </div>
+
+      <button type="submit" class="btn-wrapped">
+        ✨ Buat Wrapped-ku!
+      </button>
+    </form>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="wf-preview-wrap">
+    <div class="wfp-label">👀 Preview</div>
+    <div class="wf-preview-card">
+      <div class="wfp-glow"></div>
+      <div class="wfp-inner">
+        <div class="wfp-year">2 0 2 5</div>
+        <div class="wfp-brand">Relationship<br>Wrapped</div>
+        <div class="wfp-names" id="wp-names">??? & ???</div>
+        <div class="wfp-sub">Your love story, visualized 💕</div>
+      </div>
+    </div>
+    <p class="wfp-note">Preview slide pertama</p>
+  </div>
+</div>
+
+<style>
+.wf-layout { display: grid; grid-template-columns: 1fr 260px; gap: 1.5rem; align-items: start; }
+.wf-sec {
+  padding-bottom: 1.6rem; margin-bottom: 1.6rem;
+  border-bottom: 1px solid var(--border-gold);
+}
+.wf-sec-title {
+  font-size: .68rem; font-weight: 500; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 1.1rem;
+}
+.wf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.wf-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+.rtype-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+.rtype-opt { cursor: pointer; }
+.rtype-opt input { display: none; }
+.rtype-opt span {
+  display: block; padding: .55rem .8rem; border: 1px solid var(--border-gold);
+  border-radius: var(--r-xs); font-size: .8rem; text-align: center;
+  transition: all .2s; color: var(--muted); background: var(--ivory);
+}
+.rtype-opt input:checked + span {
+  border-color: var(--rose); background: rgba(181,35,78,.07);
+  color: var(--rose); font-weight: 500;
+}
+.rtype-opt:hover span { border-color: rgba(181,35,78,.2); }
+
+.btn-wrapped {
+  width: 100%; padding: 1rem; margin-top: 1.2rem;
+  background: linear-gradient(135deg, var(--wine), var(--rose), var(--blush));
+  color: #fff; border: none; border-radius: 30px; font-size: .95rem;
+  font-weight: 500; cursor: pointer; transition: all .25s;
+  box-shadow: 0 6px 24px rgba(181,35,78,.3); font-family: 'Jost', sans-serif;
+  letter-spacing: .06em;
+}
+.btn-wrapped:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(181,35,78,.4); }
+
+/* Preview */
+.wf-preview-wrap { position: sticky; top: 84px; text-align: center; }
+.wfp-label { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; font-weight: 500; }
+.wf-preview-card {
+  background: linear-gradient(150deg, #1a0c12, #6b1530, #b5234e);
+  border-radius: 24px; overflow: hidden; position: relative; height: 320px;
+  box-shadow: 0 20px 60px rgba(107,21,48,.35);
+}
+.wfp-glow {
+  position: absolute; top: -40px; right: -40px; width: 140px; height: 140px;
+  background: rgba(255,255,255,.06); border-radius: 50%;
+}
+.wfp-inner {
+  position: relative; z-index: 1; padding: 2rem 1.5rem;
+  color: #fff; height: 100%; display: flex; flex-direction: column; justify-content: center;
+}
+.wfp-year { font-size: .65rem; letter-spacing: .4rem; opacity: .5; margin-bottom: .4rem; }
+.wfp-brand {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.7rem;
+  font-weight: 600; line-height: 1.2; margin-bottom: 1rem;
+}
+.wfp-names {
+  font-size: 1rem; font-weight: 500; margin-bottom: .4rem;
+  transition: all .3s;
+}
+.wfp-sub { font-size: .75rem; opacity: .65; }
+.wfp-note { font-size: .7rem; color: var(--muted); margin-top: .5rem; }
+
+@media (max-width: 900px) { .wf-layout { grid-template-columns: 1fr; } .wf-preview-wrap { position: static; } }
+@media (max-width: 600px) { .wf-row { grid-template-columns: 1fr; } .wf-row-3 { grid-template-columns: 1fr; } .rtype-grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+function updatePreview(){
+  const s = document.querySelector('[name="name_self"]').value || '???';
+  const p = document.querySelector('[name="name_partner"]').value || '???';
+  document.getElementById('wp-names').textContent = s + ' & ' + p;
+}
+document.querySelector('[name="name_self"]').addEventListener('input', updatePreview);
+document.querySelector('[name="name_partner"]').addEventListener('input', updatePreview);
+</script>
+{% endblock %}

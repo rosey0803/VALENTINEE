@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Kelola Produk — Admin{% endblock %}
+{% block content %}
+<div class="adm-banner" style="display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#1a0533,#3b0764);color:#fff;border-radius:20px;padding:1.5rem 2rem;margin-bottom:1.8rem;flex-wrap:wrap;gap:1rem">
+  <div><h1 style="font-family:'Playfair Display',serif;font-size:1.7rem;margin-bottom:.2rem">🎁 Kelola Produk</h1><p style="font-size:.88rem;opacity:.85">Tambah, edit, atau nonaktifkan produk gift shop</p></div>
+  <a href="{{ url_for('admin_panel') }}" class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.3)">← Admin Panel</a>
+</div>
+
+<div class="pm-grid">
+  <!-- FORM TAMBAH -->
+  <div class="card">
+    <h3 class="pm-title">➕ Tambah Produk Baru</h3>
+    <form method="POST" action="{{ url_for('add_product') }}">
+      <div class="fg"><label>Nama Produk *</label><input type="text" name="name" placeholder="e.g. Red Rose Bouquet" required></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem">
+        <div class="fg"><label>Harga (Rp) *</label><input type="number" name="price" placeholder="150000" required min="0"></div>
+        <div class="fg"><label>Stok *</label><input type="number" name="stock" placeholder="50" value="50" required min="0"></div>
+      </div>
+      <div class="fg">
+        <label>Kategori</label>
+        <select name="category">
+          <option value="bunga">🌹 Bunga</option>
+          <option value="cokelat">🍫 Cokelat</option>
+          <option value="cake">🎂 Cake</option>
+          <option value="hampers">🎁 Hampers</option>
+          <option value="lainnya">✨ Lainnya</option>
+        </select>
+      </div>
+      <div class="fg"><label>Deskripsi *</label><textarea name="desc" placeholder="Deskripsi produk..." required></textarea></div>
+      <div class="fg">
+        <label>Nama File Gambar</label>
+        <input type="text" name="img" placeholder="e.g. mawar.jpg">
+        <small style="color:var(--muted);font-size:.73rem;margin-top:.25rem;display:block">Letakkan file di folder <code>static/img/</code></small>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Tambah Produk</button>
+    </form>
+  </div>
+
+  <!-- LIST PRODUK -->
+  <div class="card">
+    <h3 class="pm-title">📦 Daftar Produk ({{ products|length }})</h3>
+    {% if products %}
+    <div class="prod-list">
+      {% for p in products %}
+      <div class="pa-item {% if not p.is_active %}pa-inactive{% endif %}">
+        <div class="pa-img">
+          <img src="{{ url_for('static', filename='img/'+p.img) }}" alt="{{ p.name }}"
+               onerror="this.src='https://placehold.co/64x64/fce4ec/e91e63?text=❤'">
+        </div>
+        <div class="pa-info">
+          <strong>{{ p.name }}</strong>
+          <span style="color:var(--rose);font-weight:700;font-size:.83rem">Rp {{ p.price|format_number }}</span>
+          <span style="font-size:.73rem;color:var(--muted)">Stok: {{ p.stock }} | {{ p.category }}</span>
+          {% if not p.is_active %}<span class="inactive-tag">Nonaktif</span>{% endif %}
+        </div>
+        <div class="pa-acts">
+          <button class="btn btn-outline btn-sm" onclick="toggleEdit({{ p.id }})">✏️ Edit</button>
+          <a href="{{ url_for('delete_product', pid=p.id) }}" onclick="return confirm('Nonaktifkan {{ p.name }}?')" class="btn btn-danger btn-sm">🗑️</a>
+        </div>
+        <!-- inline edit -->
+        <div id="ed-{{ p.id }}" class="ed-form" style="display:none">
+          <form method="POST" action="{{ url_for('edit_product', pid=p.id) }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
+              <div class="fg" style="margin:0"><label>Nama</label><input type="text" name="name" value="{{ p.name }}" required></div>
+              <div class="fg" style="margin:0"><label>Harga</label><input type="number" name="price" value="{{ p.price }}" required></div>
+              <div class="fg" style="margin:0"><label>Stok</label><input type="number" name="stock" value="{{ p.stock }}"></div>
+              <div class="fg" style="margin:0"><label>Kategori</label>
+                <select name="category">
+                  {% for cat in ['bunga','cokelat','cake','hampers','lainnya'] %}
+                  <option value="{{ cat }}" {% if p.category==cat %}selected{% endif %}>{{ cat }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="fg" style="margin:0;grid-column:1/-1"><label>Deskripsi</label><textarea name="desc">{{ p.desc }}</textarea></div>
+              <div class="fg" style="margin:0"><label>Gambar</label><input type="text" name="img" value="{{ p.img }}"></div>
+              <div class="fg" style="margin:0"><label>Status</label>
+                <select name="is_active">
+                  <option value="1" {% if p.is_active %}selected{% endif %}>Aktif</option>
+                  <option value="0" {% if not p.is_active %}selected{% endif %}>Nonaktif</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:.4rem;margin-top:.7rem">
+              <button type="submit" class="btn btn-primary btn-sm">💾 Simpan</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleEdit({{ p.id }})">Batal</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:2.5rem;color:var(--muted)"><div style="font-size:3rem">📭</div><p>Belum ada produk.</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+.pm-grid{display:grid;grid-template-columns:350px 1fr;gap:1.5rem;align-items:start}
+.pm-title{font-size:.98rem;font-weight:700;margin-bottom:1.2rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)}
+.prod-list{display:flex;flex-direction:column;gap:.6rem;max-height:680px;overflow-y:auto}
+.pa-item{display:grid;grid-template-columns:60px 1fr auto;gap:.7rem;align-items:center;
+  padding:.85rem;border:1.5px solid var(--border);border-radius:var(--r-sm);transition:.2s;flex-wrap:wrap}
+.pa-item:hover{box-shadow:var(--sh-sm)}
+.pa-inactive{opacity:.45}
+.pa-img{width:60px;height:60px;border-radius:8px;overflow:hidden;background:var(--rose-s);flex-shrink:0}
+.pa-img img{width:100%;height:100%;object-fit:cover}
+.pa-info{display:flex;flex-direction:column;gap:.12rem;min-width:0}
+.pa-info strong{font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pa-acts{display:flex;gap:.3rem;flex-direction:column}
+.inactive-tag{background:var(--rose-l);color:#c62828;font-size:.68rem;font-weight:600;padding:.1rem .35rem;border-radius:5px;width:fit-content}
+.ed-form{grid-column:1/-1;background:var(--rose-s);border-radius:var(--r-sm);padding:1rem;margin-top:.5rem}
+@media(max-width:900px){.pm-grid{grid-template-columns:1fr}}
+</style>
+<script>
+function toggleEdit(id){const el=document.getElementById('ed-'+id);el.style.display=el.style.display==='none'?'block':'none'}
+</script>
+{% endblock %}

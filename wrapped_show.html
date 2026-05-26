@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+{% block title %}{{ data.name_self }}'s Wrapped — VALENTINÉE{% endblock %}
+{% block content %}
+
+<div class="wr-container" id="wr-container">
+  <!-- SLIDE 1: Title -->
+  <div class="slide s1 active" id="slide-1">
+    <div class="s1-bg"></div>
+    <div class="slide-content">
+      <div class="s-eyebrow">2 0 2 5</div>
+      <h1>Relationship<br>Wrapped</h1>
+      <div class="s1-names">{{ data.name_self }} & {{ data.name_partner }}</div>
+      <div class="s1-tag">Your love story, visualized ✨</div>
+      <div class="s1-dec">♥ · · · ♥</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: First Meet -->
+  <div class="slide s2" id="slide-2">
+    <div class="slide-content">
+      <div class="s-label">📅 Chapter 1</div>
+      <h2>Awal Segalanya</h2>
+      {% if data.first_meet %}<div class="s-date">{{ data.first_meet }}</div>{% endif %}
+      <div class="s-quote">"{{ data.first_meet_story or 'Dan segalanya pun dimulai... 🌟' }}"</div>
+      <div class="s-big-emoji">📅💫</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: Memory -->
+  <div class="slide s3" id="slide-3">
+    <div class="slide-content">
+      <div class="s-label">💭 Most Replayed</div>
+      <h2>Kenangan Terbaik</h2>
+      <div class="s-quote">"{{ data.memory or 'Setiap momen bersamamu adalah kenangan terbaik 💕' }}"</div>
+      <div class="s-big-emoji">🎬✨</div>
+      <div class="s-pill">Memory of the Year</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: Song -->
+  <div class="slide s4" id="slide-4">
+    <div class="slide-content">
+      <div class="s-label">🎵 Your Anthem</div>
+      <h2>Lagu Kalian</h2>
+      <div class="vinyl-wrap"><div class="vinyl"><div class="vinyl-center">🎵</div></div></div>
+      <div class="s-song">{{ data.song or 'Our Song 🎶' }}</div>
+      <div class="music-prog"><div class="mp-bar"><div class="mp-fill"></div></div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Stats -->
+  <div class="slide s5" id="slide-5">
+    <div class="slide-content">
+      <div class="s-label">📊 Your Stats</div>
+      <h2>Kalian dalam Angka</h2>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-ico">💬</div>
+          <div class="stat-n" data-target="{{ data.total_chats }}">0</div>
+          <div class="stat-l">Pesan</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-ico">📞</div>
+          <div class="stat-n" data-target="{{ data.total_calls }}">0</div>
+          <div class="stat-l">Telepon</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-ico">😤</div>
+          <div class="stat-n" data-target="{{ data.total_fights }}">0</div>
+          <div class="stat-l">Drama</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Mood -->
+  <div class="slide s6" id="slide-6">
+    <div class="slide-content">
+      <div class="s-label">😊 Mood Journey</div>
+      <h2>Perjalanan Rasa</h2>
+      <div class="mood-chart">
+        {% for month,emoji,h in [('Jan','🥰',72),('Mar','😊',85),('May','😤',45),('Jul','🥺',60),('Sep','💕',90),('Nov','🎉',88),('Des','🌟',95)] %}
+        <div class="mood-col">
+          <div class="mood-emoji">{{ emoji }}</div>
+          <div class="mood-bar-wrap"><div class="mood-bar" style="height:{{ h }}%"></div></div>
+          <div class="mood-month">{{ month }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: Chaotic -->
+  <div class="slide s7" id="slide-7">
+    <div class="slide-content">
+      <div class="s-label">⚡ Plot Twist</div>
+      <h2>Momen Paling Kacau</h2>
+      <div class="s-quote">"{{ data.chaotic_moment or 'Momen yang bikin geleng-geleng tapi tetap ketawa 😅' }}"</div>
+      <div class="s-big-emoji">😂🌪️</div>
+      <div class="s-pill s-pill-chaos">Certified Chaotic™</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: Type -->
+  <div class="slide s8" id="slide-8">
+    <div class="slide-content">
+      <div class="s-label">🏷️ Your Label</div>
+      <h2>Tipe Hubungan Kalian</h2>
+      <div class="rtype-box">{{ data.relationship_type or 'The Unique Duo 💑' }}</div>
+      <div class="s-names-sm">{{ data.name_self }} & {{ data.name_partner }}</div>
+      <div class="s-pill">Official 2025</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: Final -->
+  <div class="slide s9" id="slide-9">
+    <div class="slide-content">
+      <div class="s-label">💌 For You</div>
+      <h2>Pesan Spesial</h2>
+      <div class="final-quote">"{{ data.final_message or 'Terima kasih sudah jadi bagian dari cerita hidupku 💕' }}"</div>
+      <div class="final-from">— {{ data.name_self }}</div>
+      <div class="final-btns">
+        <a href="{{ url_for('wrapped') }}" class="s-btn">🔄 Buat Lagi</a>
+        <a href="{{ url_for('home') }}" class="s-btn">🏠 Home</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="wr-nav">
+    <button class="wr-arrow" id="prev-btn" onclick="prevSlide()" disabled>‹</button>
+    <div class="wr-dots" id="wr-dots"></div>
+    <button class="wr-arrow" id="next-btn" onclick="nextSlide()">›</button>
+  </div>
+  <div class="wr-prog"><div id="wr-prog-fill"></div></div>
+</div>
+
+<div class="wr-outside">
+  <a href="{{ url_for('wrapped') }}" class="btn btn-outline">🔄 Buat Wrapped Baru</a>
+  <a href="{{ url_for('home') }}" class="btn btn-ghost">🏠 Kembali</a>
+</div>
+
+<style>
+.wr-container {
+  position: relative; width: 100%; max-width: 460px; margin: 0 auto;
+  border-radius: 32px; overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,.3);
+  aspect-ratio: 9/16; min-height: 590px;
+}
+.slide {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 2.5rem 2rem;
+  text-align: center; opacity: 0; transform: translateX(100%);
+  transition: all .5s cubic-bezier(.4,0,.2,1);
+}
+.slide.active { opacity: 1; transform: translateX(0); }
+.slide.exit-left { opacity: 0; transform: translateX(-100%); }
+
+/* Slide themes */
+.s1 { background: linear-gradient(150deg, #0d0609, #6b1530, #b5234e); color: #fff; }
+.s2 { background: linear-gradient(150deg, #060a0d, #0c2038, #1a4a8a); color: #fff; }
+.s3 { background: linear-gradient(150deg, #0a0612, #2a0c28, #6b1a8a); color: #fff; }
+.s4 { background: linear-gradient(150deg, #0d0a00, #3d2800, #a07020); color: #fff; }
+.s5 { background: linear-gradient(150deg, #0d0609, #2a1220, #6b1530); color: #fff; }
+.s6 { background: linear-gradient(150deg, #060d0a, #0c2a1a, #1a6b4a); color: #fff; }
+.s7 { background: linear-gradient(150deg, #0d0a00, #3d1800, #a04a00); color: #fff; }
+.s8 { background: linear-gradient(150deg, #0f0c29, #202060, #4040c0); color: #fff; }
+.s9 { background: linear-gradient(150deg, #0d0609, #6b1530, #b5234e); color: #fff; }
+
+.s1-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 25% 75%, rgba(255,255,255,.06) 0%, transparent 55%),
+              radial-gradient(circle at 75% 25%, rgba(255,255,255,.04) 0%, transparent 55%);
+}
+.slide-content { position: relative; z-index: 1; width: 100%; }
+
+.s-eyebrow { font-size: .68rem; letter-spacing: .5rem; opacity: .5; margin-bottom: .3rem; }
+.s-label { font-size: .65rem; letter-spacing: .18rem; text-transform: uppercase; opacity: .65; margin-bottom: .9rem; }
+.slide h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 600; line-height: 1.15; margin-bottom: 1rem; }
+.slide h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 600; margin-bottom: 1rem; }
+
+/* S1 */
+.s1-names { font-size: 1.05rem; font-weight: 500; margin-bottom: .5rem; opacity: .9; }
+.s1-tag { font-size: .78rem; opacity: .65; margin-bottom: 1.2rem; }
+.s1-dec { font-family: 'Cormorant Garamond', serif; font-size: 1rem; letter-spacing: .5rem; opacity: .3; }
+
+/* Common */
+.s-date { font-size: .82rem; opacity: .65; margin-bottom: .8rem; }
+.s-quote {
+  background: rgba(255,255,255,.1); border-left: 2px solid rgba(255,255,255,.4);
+  border-radius: 0 10px 10px 0; padding: 1rem 1.2rem;
+  font-size: .88rem; line-height: 1.7; font-style: italic;
+  text-align: left; margin-bottom: 1.2rem;
+}
+.s-big-emoji { font-size: 2.5rem; margin-bottom: .8rem; }
+.s-pill {
+  display: inline-block; background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.28); border-radius: 20px;
+  padding: .28rem .9rem; font-size: .72rem; font-weight: 500;
+}
+.s-pill-chaos { background: rgba(255,140,0,.18); border-color: rgba(255,140,0,.4); }
+
+/* Song / Vinyl */
+.vinyl-wrap { margin: 1rem auto; width: 120px; height: 120px; }
+.vinyl {
+  width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, #2a2a2a 30%, #111 30%, #111 35%, #1e1e1e 35%, #1e1e1e 40%, #111 40%, #111 60%, #1e1e1e 60%, #1e1e1e 65%, #111 65%);
+  animation: spin 4s linear infinite;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 30px rgba(201,151,74,.3);
+}
+.vinyl-center { font-size: 1.8rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.s-song { font-size: .9rem; font-weight: 500; margin-bottom: .8rem; opacity: .9; }
+.music-prog { width: 100%; }
+.mp-bar { width: 100%; height: 3px; background: rgba(255,255,255,.2); border-radius: 2px; overflow: hidden; }
+.mp-fill { height: 100%; width: 0; background: rgba(255,255,255,.8); border-radius: 2px; animation: mProgress 3s linear infinite; }
+@keyframes mProgress { from { width: 0; } to { width: 100%; } }
+
+/* Stats */
+.stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: .7rem; margin-top: .5rem; }
+.stat-box { background: rgba(255,255,255,.1); border-radius: 14px; padding: 1rem .5rem; border: 1px solid rgba(255,255,255,.08); }
+.stat-ico { font-size: 1.5rem; margin-bottom: .3rem; }
+.stat-n { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 700; line-height: 1; }
+.stat-l { font-size: .6rem; opacity: .65; text-transform: uppercase; letter-spacing: .06rem; margin-top: .2rem; }
+
+/* Mood */
+.mood-chart { display: flex; gap: .5rem; align-items: flex-end; height: 120px; margin-top: .8rem; }
+.mood-col { display: flex; flex-direction: column; align-items: center; gap: .2rem; flex: 1; }
+.mood-emoji { font-size: .8rem; }
+.mood-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.mood-bar { width: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(to top, rgba(255,255,255,.6), rgba(255,255,255,.3)); min-height: 10%; }
+.mood-month { font-size: .5rem; opacity: .6; }
+
+/* Slide 8 */
+.rtype-box {
+  font-size: 1.15rem; font-weight: 600; background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.18); border-radius: 14px;
+  padding: .9rem 1.3rem; margin-bottom: .8rem;
+}
+.s-names-sm { font-size: .85rem; opacity: .75; margin-bottom: .8rem; }
+
+/* Slide 9 */
+.final-quote {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+  font-style: italic; line-height: 1.75; margin-bottom: .8rem;
+  background: rgba(255,255,255,.1); padding: 1.3rem; border-radius: 14px;
+}
+.final-from { font-size: .85rem; opacity: .75; margin-bottom: 1.5rem; }
+.final-btns { display: flex; gap: .6rem; justify-content: center; }
+.s-btn {
+  padding: .5rem 1.2rem; border-radius: 30px; font-size: .8rem;
+  background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.3);
+  font-family: 'Jost', sans-serif; transition: all .2s;
+}
+.s-btn:hover { background: rgba(255,255,255,.25); }
+
+/* Navigation */
+.wr-nav {
+  position: absolute; bottom: 48px; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: center; gap: .9rem; z-index: 10;
+}
+.wr-arrow {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.28);
+  color: #fff; font-size: 1.4rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .22s; backdrop-filter: blur(8px); line-height: 1;
+}
+.wr-arrow:hover { background: rgba(255,255,255,.3); }
+.wr-arrow:disabled { opacity: .3; cursor: not-allowed; }
+.wr-dots { display: flex; gap: .4rem; }
+.wr-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,.38); transition: all .3s; cursor: pointer;
+}
+.wr-dot.active { background: #fff; width: 18px; border-radius: 3px; }
+
+/* Progress */
+.wr-prog { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: rgba(255,255,255,.12); }
+#wr-prog-fill { height: 100%; background: rgba(255,255,255,.7); border-radius: 0 2px 2px 0; transition: width .4s; }
+
+/* Outside */
+.wr-outside { display: flex; gap: .7rem; justify-content: center; margin-top: 1.8rem; }
+</style>
+
+<script>
+const TOTAL = 9;
+let current = 1;
+const dotsEl = document.getElementById('wr-dots');
+for(let i=1;i<=TOTAL;i++){
+  const d = document.createElement('div');
+  d.className = 'wr-dot' + (i===1?' active':'');
+  d.onclick = ()=>goTo(i);
+  dotsEl.appendChild(d);
+}
+function goTo(n){
+  const old = document.getElementById('slide-'+current);
+  const nxt = document.getElementById('slide-'+n);
+  old.classList.remove('active');
+  old.classList.add('exit-left');
+  setTimeout(()=>old.classList.remove('exit-left'), 500);
+  nxt.classList.add('active');
+  current = n;
+  updateNav();
+  if(n===5) animateCounters();
+}
+function nextSlide(){ if(current<TOTAL) goTo(current+1); }
+function prevSlide(){ if(current>1) goTo(current-1); }
+function updateNav(){
+  document.getElementById('prev-btn').disabled = current<=1;
+  document.getElementById('next-btn').disabled = current>=TOTAL;
+  document.querySelectorAll('.wr-dot').forEach((d,i)=>d.classList.toggle('active',i+1===current));
+  document.getElementById('wr-prog-fill').style.width = ((current/TOTAL)*100)+'%';
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') nextSlide();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') prevSlide();
+});
+let sx=0;
+const cont = document.getElementById('wr-container');
+cont.addEventListener('touchstart',e=>sx=e.touches[0].clientX);
+cont.addEventListener('touchend',e=>{
+  const d=sx-e.changedTouches[0].clientX;
+  if(Math.abs(d)>50){ d>0?nextSlide():prevSlide(); }
+});
+function animateCounters(){
+  document.querySelectorAll('.stat-n').forEach(el=>{
+    const target=parseInt(el.dataset.target)||0;
+    let cur=0;
+    const step=Math.max(1,Math.floor(target/60));
+    const t=setInterval(()=>{
+      cur=Math.min(cur+step,target);
+      el.textContent=cur.toLocaleString('id-ID');
+      if(cur>=target) clearInterval(t);
+    },18);
+  });
+}
+updateNav();
+</script>
+{% endblock %}

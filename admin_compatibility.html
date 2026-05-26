@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Manajemen Tes Cocok — Admin{% endblock %}
+{% block content %}
+
+<div class="adm-banner" style="background:linear-gradient(135deg,#1a0533,#3b0764);color:#fff;border-radius:20px;padding:1.5rem 2rem;margin-bottom:1.8rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+  <div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:1.7rem;margin-bottom:.2rem">💘 Manajemen Tes Kecocokan</h1>
+    <p style="font-size:.88rem;opacity:.85">Lihat & kelola semua hasil tes kecocokan user</p>
+  </div>
+  <a href="{{ url_for('admin_panel') }}" class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.3)">← Admin Panel</a>
+</div>
+
+<!-- FILTER -->
+<div class="card" style="margin-bottom:1.5rem">
+  <form method="GET" style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap">
+    <div class="fg" style="margin:0;flex:1;min-width:150px">
+      <label>Skor Minimum</label>
+      <input type="number" name="min_score" value="{{ min_score }}" min="0" max="100" step="5">
+    </div>
+    <div class="fg" style="margin:0;flex:1;min-width:150px">
+      <label>Skor Maksimum</label>
+      <input type="number" name="max_score" value="{{ max_score }}" min="0" max="100" step="5">
+    </div>
+    <button type="submit" class="btn btn-primary">🔍 Filter</button>
+    <a href="{{ url_for('admin_compatibility') }}" class="btn btn-ghost">Reset</a>
+  </form>
+</div>
+
+<!-- STATS -->
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem">
+  {% set avg = (results | map(attribute='score') | sum / results|length) if results else 0 %}
+  {% for icon,val,lbl in [
+    ('📊', results|length, 'Total Hasil'),
+    ('💘', (results|selectattr('score','ge',80)|list|length), 'Sangat Cocok (≥80%)'),
+    ('⚡', (results|selectattr('score','ge',60)|selectattr('score','lt',80)|list|length), 'Cukup Cocok (60-79%)'),
+    ('🌱', (results|selectattr('score','lt',60)|list|length), 'Butuh Usaha (<60%)'),
+  ] %}
+  <div class="astat" style="background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:1rem;text-align:center;box-shadow:var(--sh-sm)">
+    <div style="font-size:1.6rem">{{ icon }}</div>
+    <div style="font-size:1.4rem;font-weight:700;color:var(--rose)">{{ val }}</div>
+    <div style="font-size:.72rem;color:var(--muted)">{{ lbl }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- TABLE -->
+<div class="card">
+  <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)">
+    <h3 style="font-size:.98rem;font-weight:700">Semua Hasil</h3>
+    <span style="background:var(--rose-s);color:var(--rose);font-size:.73rem;font-weight:700;padding:.12rem .5rem;border-radius:20px">{{ results|length }}</span>
+  </div>
+  {% if results %}
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <thead>
+      <tr><th>#</th><th>User</th><th>Person A</th><th>Person B</th><th>MBTI</th><th>Zodiak</th><th>Skor</th><th>Tipe</th><th>Tgl</th><th>Aksi</th></tr>
+    </thead>
+    <tbody>
+    {% for r in results %}
+    {% set rd = r.result_data %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td style="font-size:.82rem">{{ r.username or 'Tamu' }}</td>
+      <td><strong style="color:var(--rose)">{{ r.name_a }}</strong></td>
+      <td><strong style="color:#1565c0">{{ r.name_b }}</strong></td>
+      <td style="font-size:.78rem">
+        {% if r.mbti_a %}<span class="ipill">{{ r.mbti_a }}</span>{% endif %}
+        {% if r.mbti_b %}<span class="ipill" style="background:#e3f2fd;color:#1565c0">{{ r.mbti_b }}</span>{% endif %}
+      </td>
+      <td style="font-size:.78rem">{{ r.zodiac_a or '-' }} / {{ r.zodiac_b or '-' }}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:.4rem">
+          <div style="width:50px;height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:{{ r.score }}%;background:{% if r.score>=80 %}#4caf50{% elif r.score>=60 %}#ffc107{% else %}var(--rose){% endif %};border-radius:3px"></div>
+          </div>
+          <strong style="color:{% if r.score>=80 %}#2e7d32{% elif r.score>=60 %}#e65100{% else %}var(--rose){% endif %}">{{ r.score }}%</strong>
+        </div>
+      </td>
+      <td style="font-size:.78rem;max-width:120px">{{ rd.rel if rd.rel else '-' }}</td>
+      <td style="font-size:.74rem;color:var(--muted)">{{ r.created_at | format_date }}</td>
+      <td>
+        <a href="{{ url_for('compatibility_result', rid=r.id) }}" class="btn btn-outline btn-sm">👁️</a>
+        <a href="{{ url_for('admin_delete_compatibility', rid=r.id) }}" onclick="return confirm('Hapus hasil ini?')" class="btn btn-danger btn-sm" style="margin-top:.2rem">🗑️</a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:3rem;color:var(--muted)"><div style="font-size:3rem">💘</div><p>Belum ada hasil tes.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

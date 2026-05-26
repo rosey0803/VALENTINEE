@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% block title %}Tes Kecocokan — VALENTINÉE{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <h1>Tes Kecocokan</h1>
+  <p>Isi data dua orang dan jawab pertanyaan dari sudut pandang masing-masing!</p>
+</div>
+
+<form method="POST" action="{{ url_for('compatibility') }}" id="compat-form">
+  <!-- STEP 1 -->
+  <div class="step-card" id="step-1">
+    <div class="step-eyebrow">Step 1 dari 2</div>
+    <h2 class="step-title">Data Dua Orang</h2>
+    <div class="persons-grid">
+      <div class="person-card person-a">
+        <div class="pc-tag pc-tag-a">Person A</div>
+        <div class="fg"><label>Nama *</label><input type="text" name="name_a" placeholder="Nama Person A" required></div>
+        <div class="fg"><label>MBTI</label>
+          <select name="mbti_a">
+            <option value="">— Pilih MBTI —</option>
+            {% for m in mbti_types %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fg"><label>Zodiak</label>
+          <select name="zodiac_a">
+            <option value="">— Pilih Zodiak —</option>
+            {% for z in zodiacs %}<option value="{{ z }}">{{ z }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fg"><label>Anak ke-</label><input type="number" name="birth_order_a" value="1" min="1" max="10"></div>
+      </div>
+
+      <div class="vs-circle">VS</div>
+
+      <div class="person-card person-b">
+        <div class="pc-tag pc-tag-b">Person B</div>
+        <div class="fg"><label>Nama *</label><input type="text" name="name_b" placeholder="Nama Person B" required></div>
+        <div class="fg"><label>MBTI</label>
+          <select name="mbti_b">
+            <option value="">— Pilih MBTI —</option>
+            {% for m in mbti_types %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fg"><label>Zodiak</label>
+          <select name="zodiac_b">
+            <option value="">— Pilih Zodiak —</option>
+            {% for z in zodiacs %}<option value="{{ z }}">{{ z }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="fg"><label>Anak ke-</label><input type="number" name="birth_order_b" value="1" min="1" max="10"></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:2rem">
+      <button type="button" class="btn btn-primary btn-lg" onclick="goStep(2)">Lanjut ke Pertanyaan →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-card" id="step-2" style="display:none">
+    <div class="step-eyebrow">Step 2 dari 2</div>
+    <h2 class="step-title">Jawab Bareng!</h2>
+    <p style="color:var(--muted);font-size:.87rem;margin-bottom:1.5rem">Setiap pertanyaan dijawab oleh A dan B secara terpisah. Jujur ya 😊</p>
+
+    <div class="q-prog-wrap">
+      <div class="q-prog-bar"><div id="q-prog-fill" style="width:0%"></div></div>
+      <div id="q-counter" style="font-size:.75rem;color:var(--muted);margin-top:.4rem">0 / {{ questions|length }} pertanyaan dijawab</div>
+    </div>
+
+    {% for q in questions %}
+    <div class="q-block" id="qblock-{{ q.id }}">
+      <div class="q-num">Pertanyaan {{ loop.index }}</div>
+      <h3 class="q-text">{{ q.text }}</h3>
+      <div class="dual-answer">
+        <div class="da-col">
+          <div class="da-label da-label-a" id="da-name-a">💗 Person A</div>
+          {% for opt in q.options %}{% set i = loop.index0 %}
+          <label class="da-opt da-opt-a">
+            <input type="radio" name="{{ q.id }}_a" value="{{ i }}" onchange="updateProgress()">
+            <span>{{ opt }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="da-sep"></div>
+        <div class="da-col">
+          <div class="da-label da-label-b" id="da-name-b">💙 Person B</div>
+          {% for opt in q.options %}{% set i = loop.index0 %}
+          <label class="da-opt da-opt-b">
+            <input type="radio" name="{{ q.id }}_b" value="{{ i }}" onchange="updateProgress()">
+            <span>{{ opt }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div style="display:flex;gap:1rem;margin-top:2.5rem;justify-content:center">
+      <button type="button" class="btn btn-ghost" onclick="goStep(1)">← Kembali</button>
+      <button type="submit" class="btn btn-primary btn-lg">Lihat Hasil Kecocokan →</button>
+    </div>
+  </div>
+</form>
+
+<style>
+.step-card {
+  background: var(--white); border-radius: var(--r);
+  padding: 2.2rem; box-shadow: var(--sh-sm);
+  border: 1px solid var(--border-gold); margin-bottom: 1.5rem;
+}
+.step-eyebrow {
+  font-size: .68rem; font-weight: 500; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: .7rem;
+}
+.step-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.8rem;
+  font-weight: 600; color: var(--rose); margin-bottom: 1.8rem;
+}
+.persons-grid {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  gap: 1.5rem; align-items: center;
+}
+.person-card {
+  background: var(--ivory); border-radius: var(--r-sm);
+  padding: 1.5rem; border: 1px solid var(--border-gold); transition: all .25s;
+}
+.person-a { border-color: rgba(181,35,78,.2); }
+.person-b { border-color: rgba(21,101,192,.15); }
+.person-card:hover { box-shadow: var(--sh-sm); }
+.pc-tag {
+  display: inline-block; font-size: .68rem; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase; padding: .2rem .7rem;
+  border-radius: 20px; margin-bottom: 1.1rem;
+}
+.pc-tag-a { background: rgba(181,35,78,.1); color: var(--rose); }
+.pc-tag-b { background: rgba(21,101,192,.1); color: #1565c0; }
+.vs-circle {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--wine), var(--rose));
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .82rem; flex-shrink: 0;
+  box-shadow: var(--sh-md); letter-spacing: .05em;
+}
+
+/* Progress */
+.q-prog-wrap { margin-bottom: 1.8rem; }
+.q-prog-bar {
+  width: 100%; height: 5px; background: var(--border-gold);
+  border-radius: 3px; overflow: hidden;
+}
+#q-prog-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--rose), var(--gold));
+  transition: width .4s ease;
+}
+
+/* Question blocks */
+.q-block {
+  background: var(--ivory); border-radius: var(--r-sm);
+  padding: 1.5rem; margin-bottom: 1.2rem;
+  border: 1px solid var(--border-gold); transition: border-color .2s;
+}
+.q-block:hover { border-color: rgba(181,35,78,.2); }
+.q-num {
+  font-size: .65rem; font-weight: 500; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: .4rem;
+}
+.q-text {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.15rem;
+  font-weight: 600; color: var(--text); margin-bottom: 1.2rem;
+}
+.dual-answer { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 1.2rem; }
+.da-sep { background: var(--border-gold); align-self: stretch; }
+.da-col { display: flex; flex-direction: column; gap: .4rem; }
+.da-label {
+  font-size: .75rem; font-weight: 600; padding: .25rem .7rem;
+  border-radius: 20px; width: fit-content; margin-bottom: .3rem;
+  letter-spacing: .04em;
+}
+.da-label-a { background: rgba(181,35,78,.1); color: var(--rose); }
+.da-label-b { background: rgba(21,101,192,.1); color: #1565c0; }
+.da-opt { cursor: pointer; }
+.da-opt input { display: none; }
+.da-opt span {
+  display: block; padding: .45rem .8rem; border: 1px solid var(--border-gold);
+  border-radius: var(--r-xs); font-size: .8rem; transition: all .18s; color: var(--text);
+  background: var(--white);
+}
+.da-opt:hover span { border-color: rgba(181,35,78,.25); }
+.da-opt-a input:checked + span { border-color: var(--rose); background: rgba(181,35,78,.07); color: var(--rose); font-weight: 500; }
+.da-opt-b input:checked + span { border-color: #1565c0; background: rgba(21,101,192,.07); color: #1565c0; font-weight: 500; }
+
+@media (max-width: 768px) {
+  .persons-grid { grid-template-columns: 1fr; }
+  .vs-circle { display: none; }
+  .dual-answer { grid-template-columns: 1fr; }
+  .da-sep { display: none; }
+}
+</style>
+
+<script>
+document.querySelector('[name="name_a"]').addEventListener('input',function(){
+  document.querySelectorAll('#da-name-a').forEach(el=>el.textContent='💗 '+(this.value||'Person A'));
+});
+document.querySelector('[name="name_b"]').addEventListener('input',function(){
+  document.querySelectorAll('#da-name-b').forEach(el=>el.textContent='💙 '+(this.value||'Person B'));
+});
+function goStep(n){
+  document.getElementById('step-1').style.display = n===1 ? 'block' : 'none';
+  document.getElementById('step-2').style.display = n===2 ? 'block' : 'none';
+  if(n===2) window.scrollTo({top:0,behavior:'smooth'});
+}
+const totalQ = {{ questions|length }} * 2;
+function updateProgress(){
+  let answered = document.querySelectorAll('#step-2 input[type=radio]:checked').length;
+  document.getElementById('q-prog-fill').style.width = (answered/totalQ*100)+'%';
+  document.getElementById('q-counter').textContent = Math.floor(answered/2)+' / {{ questions|length }} pertanyaan dijawab';
+}
+</script>
+{% endblock %}
